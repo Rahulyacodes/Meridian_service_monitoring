@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import usage from '../data/service-usage.json' with { type: 'json' }
+import { buildAnalytics } from './analytics.js'
+import { cleanUsage } from './data.js'
+
+const { records } = cleanUsage(usage)
+
+test('compares the latest two weeks and tracks the same service for latency', () => {
+  const { period, previousPeriod, summary, services, daily } = buildAnalytics(records)
+  assert.deepEqual(period, { from: '2026-10-24', to: '2026-10-30' })
+  assert.deepEqual(previousPeriod, { from: '2026-10-17', to: '2026-10-23' })
+  assert.equal(services.length, 8)
+  assert.equal(daily.length, 30)
+  assert.equal(summary.current.requests, 10454127)
+  assert.equal(summary.current.errors, 62655)
+  assert.equal(summary.previous.errors, 34393)
+  assert.equal(summary.current.costUsd, 3974.71)
+  assert.equal(summary.latencyService, 'search')
+  assert.equal(summary.current.medianDailyP95Ms, 1102)
+  assert.equal(summary.previous.medianDailyP95Ms, 264)
+  assert.equal(summary.changes.latencyPercent.toFixed(1), '317.4')
+  assert.equal(summary.previous.observations, 55)
+  assert.equal(summary.expectedObservationsPerWeek, 56)
+})
+
+test('filtering to search updates totals, comparisons and chart data together', () => {
+  const { summary, services, daily } = buildAnalytics(records, 'search')
+  assert.equal(services.length, 1)
+  assert.equal(summary.current.requests, 1564182)
+  assert.equal(summary.current.errors, 42156)
+  assert.equal(summary.current.errorRate.toFixed(2), '2.70')
+  assert.equal(summary.previous.errorRate.toFixed(2), '0.84')
+  assert.equal(summary.changes.errorRatePoints.toFixed(2), '1.85')
+  assert.equal(summary.changes.errorsPercent.toFixed(1), '212.4')
+  assert.equal(daily.at(-1).errors, 9911)
+  assert.equal(daily.at(-1).p95Ms, 1389)
+})
+
+test('keeps the gateway gap visible and averages the middle two latency values', () => {
+  const { daily, summary } = buildAnalytics(records, 'web-gateway')
+  const gap = daily.find(day => day.date === '2026-10-19')
+  assert.equal(gap.requests, null)
+  assert.equal(gap.p95Ms, null)
+  assert.equal(summary.previous.observations, 6)
+  assert.equal(summary.previous.medianDailyP95Ms, 44.5)
+})
+
+test('uses total requests for error rate and skips unavailable metrics', () => {
+  const { summary } = buildAnalytics([
+    { ...records[0], date: '2026-11-01', requests: 900, errors: 9, p95_ms: null, cost_usd: null },
+    { ...records[0], date: '2026-10-31', requests: 100, errors: 10, p95_ms: 200, cost_usd: 5 },
+  ])
+  assert.equal(summary.current.errorRate, 1.9)
+  assert.equal(summary.current.medianDailyP95Ms, 200)
+  assert.equal(summary.current.costUsd, 5)
+  assert.equal(summary.current.costObservations, 1)
+  assert.equal(summary.changes.errorRatePoints, null)
+})
+
+test('zero traffic and missing baselines give unavailable rates', () => {
+  const idle = { ...records[0], requests: 0, errors: 0, p95_ms: null, cost_usd: null }
+  const { summary } = buildAnalytics([idle, { ...idle, date: '2026-10-08' }])
+  assert.equal(summary.current.errorRate, null)
+  assert.equal(summary.current.errors, 0)
+  assert.equal(summary.current.costUsd, null)
+  assert.equal(summary.changes.errorsPercent, null)
+  assert.equal(summary.changes.latencyPercent, null)
+  assert.equal(buildAnalytics([]), null)
+})
