@@ -1,17 +1,13 @@
-import express from 'express'
 import rawUsage from '../data/service-usage.json' with { type: 'json' }
+import { createApp } from './app.js'
 import { cleanUsage } from './data.js'
 
 const { records, quality } = cleanUsage(rawUsage)
 console.log(`Loaded ${records.length} of ${rawUsage.length} usage records`, quality)
 
-const app = express()
+const app = createApp({ records, quality })
 const host = '127.0.0.1'
 const port = 3002
-
-app.get('/api/health', (_request, response) => {
-  response.json({ status: 'ok' })
-})
 
 app.listen(port, host, (error) => {
   if (error) {
