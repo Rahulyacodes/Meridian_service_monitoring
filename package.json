@@ -9,7 +9,8 @@
     "dev": "concurrently --kill-others --names api,web \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "node --watch backend/index.js",
     "dev:web": "vite frontend",
-    "build": "vite build frontend"
+    "build": "vite build frontend",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^5.1.0",
