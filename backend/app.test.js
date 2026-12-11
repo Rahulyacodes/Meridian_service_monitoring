@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import test from 'node:test'
+import usage from '../data/service-usage.json' with { type: 'json' }
+import { createApp } from './app.js'
+import { cleanUsage } from './data.js'
+
+async function startApi(t, rows = usage) {
+  const server = createApp(cleanUsage(rows)).listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  return `http://127.0.0.1:${server.address().port}/api`
+}
+
+test('the service list contains eight unique, sorted names', async t => {
+  const api = await startApi(t)
+  const response = await fetch(`${api}/services`)
+  assert.equal(response.status, 200)
+  const { services } = await response.json()
+  assert.deepEqual(services, [
+    'auth-api', 'ledger', 'media-resize', 'notifications',
+    'payments-api', 'reports', 'search', 'web-gateway',
+  ])
+})
+
+test('the dashboard returns all services by default and filters to search on request', async t => {
+  const api = await startApi(t)
+  const all = await fetch(`${api}/dashboard`).then(response => response.json())
+  assert.equal(all.service, null)
+  assert.equal(all.services.length, 8)
+  assert.equal(all.summary.current.errors, 62655)
+  assert.equal(all.dataQuality.duplicatesRemoved, 1)
+
+  const search = await fetch(`${api}/dashboard?service=search`).then(response => response.json())
+  assert.equal(search.service, 'search')
+  assert.deepEqual(search.services.map(row => row.service), ['search'])
+  assert.equal(search.summary.current.errors, 42156)
+  assert.equal(search.summary.previous.errors, 13495)
+  assert.equal(search.daily.length, 30)
+  assert.equal(search.daily.at(-1).errors, 9911)
+  assert.deepEqual(search.dataQuality, all.dataQuality)
+})
+
+test('an invalid, empty or repeated service filter returns a JSON error', async t => {
+  const api = await startApi(t)
+  for (const query of ['service=unknown', 'service=', 'service=search&service=ledger']) {
+    const response = await fetch(`${api}/dashboard?${query}`)
+    assert.equal(response.status, 400)
+    assert.ok((await response.json()).error)
+  }
+})
+
+test('an empty dataset returns an empty dashboard', async t => {
+  const api = await startApi(t, [])
+  const response = await fetch(`${api}/dashboard`)
+  assert.equal(response.status, 200)
+  const dashboard = await response.json()
+  assert.equal(dashboard.summary, null)
+  assert.deepEqual(dashboard.daily, [])
+  assert.deepEqual(dashboard.services, [])
+})
