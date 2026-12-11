@@ -1,9 +1,78 @@
-export default function App() {
-  return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <h1 className="text-3xl font-semibold tracking-tight">Service Health</h1>
+import { useState } from 'react'
+import { Activity, CalendarDays, Clock3 } from 'lucide-react'
+import DataCoverage from './components/DataCoverage.jsx'
+import ServiceFilter from './components/ServiceFilter.jsx'
+import { formatDate, formatPeriod } from './formatters.js'
+import { useApi } from './useApi.js'
+
+function DashboardContent({ loading, failed, dashboard, onRetry }) {
+  if (failed) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+        Couldn’t load the dashboard.
+        <button className="cursor-pointer font-semibold text-indigo-700 underline" onClick={onRetry}>
+          Try again
+        </button>
       </div>
-    </main>
+    )
+  }
+  if (loading) return <p role="status" className="text-sm text-slate-600">Loading service data…</p>
+  if (!dashboard.summary) return <p role="status">No service data available.</p>
+
+  return <DataCoverage dashboard={dashboard} />
+}
+
+export default function App() {
+  const [service, setService] = useState('')
+  const [retry, setRetry] = useState(0)
+  const options = useApi('/api/services', retry)
+  const query = service ? `?service=${encodeURIComponent(service)}` : ''
+  const dashboard = useApi(`/api/dashboard${query}`, retry)
+  const { period, previousPeriod } = dashboard.data ?? {}
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex min-h-17 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
+          <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+            <span className="rounded-[10px] bg-indigo-600 p-2 text-white">
+              <Activity aria-hidden="true" size={21} strokeWidth={2.5} />
+            </span>
+            Service Health
+          </div>
+          {period && (
+            <div className="flex items-center gap-2 text-right text-xs text-slate-600 sm:text-sm">
+              <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
+              <span>
+                Data through{' '}
+                <time className="block font-medium sm:inline" dateTime={period.to}>{formatDate(period.to)}</time>
+              </span>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Weekly overview</h1>
+            {period && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+                <CalendarDays aria-hidden="true" size={16} />
+                <span className="font-medium text-slate-800">{formatPeriod(period)}</span>
+                <span>vs {formatPeriod(previousPeriod)}</span>
+              </p>
+            )}
+          </div>
+          <ServiceFilter services={options.data?.services ?? []} value={service} onChange={setService} />
+        </div>
+
+        <DashboardContent
+          loading={options.loading || dashboard.loading}
+          failed={options.error || dashboard.error}
+          dashboard={dashboard.data}
+          onRetry={() => setRetry(retry + 1)}
+        />
+      </main>
+    </div>
   )
 }
