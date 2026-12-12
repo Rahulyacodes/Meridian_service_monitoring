@@ -8,40 +8,42 @@ const metrics = [
   { key: 'errors', label: 'Failed requests', format: formatNumber },
   { key: 'errorRate', label: 'Error rate', format: formatRate },
   { key: 'errorRatePoints', label: 'Rate change', format: value => <Change value={value} points /> },
-  { key: 'medianDailyP95Ms', label: 'Median daily p95', format: formatLatency },
-  { key: 'costUsd', label: 'Cost (USD)', format: formatCost },
+  { key: 'medianDailyP95Ms', label: 'Median daily p95', format: formatLatency, count: 'latencyObservations' },
+  { key: 'costUsd', label: 'Cost (USD)', format: formatCost, count: 'costObservations' },
 ]
 
 export default function ServiceTable({ dashboard, onSelectService }) {
   const [sortBy, setSortBy] = useState('errorRate')
   const columns = dashboard.previousPeriod ? metrics : metrics.filter(column => column.key !== 'errorRatePoints')
   const rows = dashboard.services
-    .map(({ service, current, changes }) => ({ service, ...current, errorRatePoints: changes.errorRatePoints }))
+    .map(({ service, current, changes, expectedObservations }) => ({
+      service, ...current, expectedObservations, errorRatePoints: changes.errorRatePoints,
+    }))
     .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity))
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+    <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 xl:px-6">
         <div>
           <h2 id="service-table-title" className="font-semibold tracking-tight">Service breakdown</h2>
-          <p className="mt-1 text-sm text-slate-600">{formatPeriod(dashboard.period)}</p>
+          <p className="mt-1 text-sm text-muted">{formatPeriod(dashboard.period)}</p>
         </div>
         {dashboard.service ? (
           <button
             onClick={() => onSelectService('')}
-            className="cursor-pointer py-2 text-sm font-medium text-indigo-700 hover:underline"
+            className="cursor-pointer py-2 text-sm font-medium text-accent hover:underline"
           >
             Show all services
           </button>
         ) : (
-          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-slate-600">
+          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
             Sort by
             <span className="relative flex items-center">
               <ArrowDownWideNarrow aria-hidden="true" size={16} className="pointer-events-none absolute left-3 hidden sm:block" />
               <select
                 value={sortBy}
                 onChange={event => setSortBy(event.target.value)}
-                className="h-10 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white pr-9 pl-3 font-medium text-slate-900 shadow-xs hover:border-slate-400 focus-visible:outline-indigo-600 sm:pl-9"
+                className="h-10 cursor-pointer appearance-none rounded-lg border border-control bg-panel pr-9 pl-3 font-medium text-ink shadow-xs hover:border-muted focus-visible:outline-accent sm:pl-9"
               >
                 {columns.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
               </select>
@@ -51,24 +53,24 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         )}
       </div>
       <table aria-labelledby="service-table-title" className="w-full text-left text-sm tabular-nums max-lg:block lg:text-right">
-        <thead className="border-y border-slate-200 bg-slate-50 text-xs text-slate-600 max-lg:sr-only">
+        <thead className="border-y border-line bg-canvas text-xs text-muted max-lg:sr-only">
           <tr>
             <th scope="col" className="px-5 py-3 text-left font-medium xl:px-6">Service</th>
             {columns.map(({ key, label }) => (
               <th key={key} scope="col" aria-sort={!dashboard.service && sortBy === key ? 'descending' : undefined}
-                className="px-4 py-3 font-medium last:pr-6 aria-[sort]:font-semibold aria-[sort]:text-indigo-700">
+                className="px-4 py-3 font-medium last:pr-6 aria-[sort]:font-semibold aria-[sort]:text-accent">
                 {label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 text-slate-700 max-lg:block max-lg:border-t max-lg:border-slate-200">
+        <tbody className="divide-y divide-line text-body max-lg:block max-lg:border-t max-lg:border-line">
           {rows.map(row => (
-            <tr key={row.service} className="hover:bg-slate-50 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
+            <tr key={row.service} className="hover:bg-canvas max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
               <th scope="row" className="col-span-full text-left font-semibold lg:px-5 lg:py-2 xl:px-6">
                 {dashboard.service ? row.service : (
                   <button
-                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-indigo-700 hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-accent hover:underline"
                     onClick={() => onSelectService(row.service)}
                   >
                     {row.service}
@@ -76,10 +78,15 @@ export default function ServiceTable({ dashboard, onSelectService }) {
                   </button>
                 )}
               </th>
-              {columns.map(({ key, label, format }) => (
+              {columns.map(({ key, label, format, count }) => (
                 <td key={key} className={`lg:px-4 lg:py-3 lg:last:pr-6 ${key === 'errorRatePoints' ? 'text-xs' : ''}`}>
-                  <span aria-hidden="true" className="mb-1 block text-xs text-slate-500 lg:hidden">{label}</span>
+                  <span aria-hidden="true" className="mb-1 block text-xs text-muted lg:hidden">{label}</span>
                   {format(row[key])}
+                  {count && row[count] < row.expectedObservations && (
+                    <span className="block text-xs text-amber-800 dark:text-amber-300">
+                      {row[count]}/{row.expectedObservations} records
+                    </span>
+                  )}
                 </td>
               ))}
             </tr>
@@ -87,7 +94,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         </tbody>
       </table>
       {dashboard.previousPeriod && (
-        <p className="border-t border-slate-200 px-5 py-3.5 text-xs text-slate-600 xl:px-6">
+        <p className="border-t border-line px-5 py-3.5 text-xs text-muted xl:px-6">
           Rate change compares error rates with the previous period in percentage points (pp).
         </p>
       )}
