@@ -3,6 +3,7 @@ import test from 'node:test'
 import usage from '../data/service-usage.json' with { type: 'json' }
 import { buildAnalytics } from './analytics.js'
 import { cleanUsage } from './data.js'
+import { reportingPeriods } from './periods.js'
 
 const { records } = cleanUsage(usage)
 
@@ -11,7 +12,7 @@ test('compares the latest two weeks and tracks the same service for latency', ()
   assert.deepEqual(period, { from: '2026-10-24', to: '2026-10-30' })
   assert.deepEqual(previousPeriod, { from: '2026-10-17', to: '2026-10-23' })
   assert.equal(services.length, 8)
-  assert.equal(daily.length, 30)
+  assert.equal(daily.length, 7)
   assert.equal(summary.current.requests, 10454127)
   assert.equal(summary.current.errors, 62655)
   assert.equal(summary.previous.errors, 34393)
@@ -21,7 +22,7 @@ test('compares the latest two weeks and tracks the same service for latency', ()
   assert.equal(summary.previous.medianDailyP95Ms, 264)
   assert.equal(summary.changes.latencyPercent.toFixed(1), '317.4')
   assert.equal(summary.previous.observations, 55)
-  assert.equal(summary.expectedObservationsPerWeek, 56)
+  assert.equal(summary.expectedObservations, 56)
 })
 
 test('filtering to search updates totals, comparisons and chart data together', () => {
@@ -47,7 +48,8 @@ test('the latency card follows search even when reports was slower on a given da
 })
 
 test('keeps the gateway gap visible and averages the middle two latency values', () => {
-  const { daily, summary } = buildAnalytics(records, 'web-gateway')
+  const { summary } = buildAnalytics(records, 'web-gateway')
+  const { daily } = buildAnalytics(records, 'web-gateway', reportingPeriods(records, { days: '14' }))
   const gap = daily.find(day => day.date === '2026-10-19')
   assert.equal(gap.requests, null)
   assert.equal(gap.p95Ms, null)
@@ -77,4 +79,22 @@ test('zero traffic and missing baselines give unavailable rates', () => {
   assert.equal(summary.changes.errorsPercent, null)
   assert.equal(summary.changes.latencyPercent, null)
   assert.equal(buildAnalytics([]), null)
+})
+
+test('a comparison needs an entire earlier period, including across months', () => {
+  const rows = [{ date: '2026-09-29' }, { date: '2026-10-05' }]
+  const range = { from: '2026-10-02', to: '2026-10-04' }
+  assert.deepEqual(reportingPeriods(rows, range).previousPeriod, { from: '2026-09-29', to: '2026-10-01' })
+  assert.equal(reportingPeriods(rows, { ...range, to: '2026-10-05' }).previousPeriod, null)
+})
+
+test('a single missing service day stays empty instead of shifting the dates', () => {
+  const day = { from: '2026-10-19', to: '2026-10-19' }
+  const result = buildAnalytics(records, 'web-gateway', reportingPeriods(records, day))
+  assert.deepEqual(result.period, day)
+  assert.equal(result.daily.length, 1)
+  assert.equal(result.summary.expectedObservations, 1)
+  assert.equal(result.summary.current.errors, null)
+  assert.equal(result.summary.changes.errorRatePoints, null)
+  assert.deepEqual(result.insights, [])
 })

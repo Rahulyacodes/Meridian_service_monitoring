@@ -7,7 +7,7 @@ function reportingWeek(service, changes) {
     errorRate: 1, medianDailyP95Ms: 200, errors: 100,
     observations: 7, latencyObservations: 7,
   }
-  return { service, previous, current: { ...previous, ...changes }, expectedObservationsPerWeek: 7 }
+  return { service, previous, current: { ...previous, ...changes }, expectedObservations: 7 }
 }
 
 test('a 50% increase at the absolute threshold flags each metric independently', () => {

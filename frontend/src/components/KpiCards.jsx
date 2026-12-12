@@ -29,10 +29,12 @@ function KpiCard({ title, icon: Icon, accent, value, previous, change, points, s
           </Suspense>
         </div>
       </div>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 tabular-nums xl:text-[13px]">
-        <Change value={change} points={points} />
-        {previous !== '—' && <span>vs {previous} <span className="md:max-lg:sr-only">last week</span></span>}
-      </p>
+      {previous && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 tabular-nums xl:text-[13px]">
+          <Change value={change} points={points} />
+          {previous !== '—' && <span>vs {previous} <span className="md:max-xl:sr-only">previous period</span></span>}
+        </p>
+      )}
     </article>
   )
 }
@@ -40,29 +42,28 @@ function KpiCard({ title, icon: Icon, accent, value, previous, change, points, s
 export default function KpiCards({ dashboard }) {
   const { summary, daily, previousPeriod, service } = dashboard
   const { current, previous, changes, latencyService } = summary
-  const trend = daily.filter(day => day.date >= previousPeriod.from)
 
   return (
-    <section aria-label="Weekly performance" className="grid gap-4 md:grid-cols-3 xl:gap-5">
+    <section aria-label="Performance metrics" className="grid gap-4 md:grid-cols-3 xl:gap-5">
       <KpiCard
         title="Error rate" icon={Percent} accent="text-rose-500"
-        value={formatRate(current.errorRate)} previous={formatRate(previous.errorRate)}
+        value={formatRate(current.errorRate)} previous={previousPeriod && formatRate(previous.errorRate)}
         change={changes.errorRatePoints} points
-        trend={trend} metric="errorRate"
+        trend={daily} metric="errorRate"
       />
       <KpiCard
         title={<abbr className="no-underline" title="Median of the daily 95th percentile response times">P95 latency</abbr>}
         icon={Timer} accent="text-indigo-600"
         service={service ? null : latencyService}
-        value={formatLatency(current.medianDailyP95Ms)} previous={formatLatency(previous.medianDailyP95Ms)}
+        value={formatLatency(current.medianDailyP95Ms)} previous={previousPeriod && formatLatency(previous.medianDailyP95Ms)}
         change={changes.latencyPercent}
-        trend={trend} metric="summaryP95Ms"
+        trend={daily} metric="summaryP95Ms"
       />
       <KpiCard
         title="Failed requests" icon={CircleX} accent="text-orange-500"
-        value={formatNumber(current.errors)} previous={formatNumber(previous.errors)}
+        value={formatNumber(current.errors)} previous={previousPeriod && formatNumber(previous.errors)}
         change={changes.errorsPercent}
-        trend={trend} metric="errors"
+        trend={daily} metric="errors"
       />
     </section>
   )

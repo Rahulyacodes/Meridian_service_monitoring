@@ -4,10 +4,10 @@ import AreaWithGaps from './AreaWithGaps.jsx'
 
 export default function Sparkline({ data, metric }) {
   const fillId = useId()
-  if (!data.some(day => Number.isFinite(day[metric]))) return null
+  if (data.filter(day => Number.isFinite(day[metric])).length < 2) return null
 
   return (
-    <div className="h-full" aria-hidden="true" title="Daily trend over both weeks">
+    <div className="h-full" aria-hidden="true" title="Daily trend for the selected period">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} accessibilityLayer={false}>
           <defs>

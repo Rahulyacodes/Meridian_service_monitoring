@@ -39,11 +39,13 @@ function DayTooltip({ active, payload, metric }) {
 function TrendChart({ daily, title, description, metric, color }) {
   const fillId = useId()
   const latest = daily.at(-1)
+  const lastRecorded = daily.findLast(day => day[metric] != null)
   const isRate = metric === 'errorRate'
   const missingDays = daily.filter(day => day[metric] == null && !(isRate && day.requests === 0)).length
   const range = shortDate.formatRange(new Date(daily[0].date), new Date(latest.date))
+  const step = Math.ceil((daily.length - 1) / 6)
   const ticks = daily
-    .filter((_, index) => index === 0 || (index + 1) % 5 === 0 || index === daily.length - 1)
+    .filter((_, index) => index % step === 0 || index === daily.length - 1)
     .map(day => day.date)
 
   return (
@@ -90,8 +92,8 @@ function TrendChart({ daily, title, description, metric, color }) {
               fill={`url(#${fillId})`} fillOpacity={1} isAnimationActive={false}
               activeDot={{ fill: color, stroke: 'white', strokeWidth: 2, r: 5 }}
             />
-            {latest[metric] != null && (
-              <ReferenceDot x={latest.date} y={latest[metric]} r={4} fill={color} stroke="white" strokeWidth={1.5} />
+            {lastRecorded && (
+              <ReferenceDot x={lastRecorded.date} y={lastRecorded[metric]} r={4} fill={color} stroke="white" strokeWidth={1.5} />
             )}
           </AreaChart>
         </ResponsiveContainer>
