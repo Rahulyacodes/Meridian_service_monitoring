@@ -2,7 +2,7 @@ import express from 'express'
 import { buildAnalytics } from './analytics.js'
 import { reportingPeriods } from './periods.js'
 
-export function createApp({ records, quality }) {
+export function createApp({ records, quality }, staticDir) {
   const app = express()
   const services = [...new Set(records.map(row => row.service))].sort()
 
@@ -38,6 +38,8 @@ export function createApp({ records, quality }) {
       dataQuality: quality,
     })
   })
+
+  if (staticDir) app.use(express.static(staticDir))
 
   app.use((_request, response) => {
     response.status(404).json({ error: 'Endpoint not found.' })
