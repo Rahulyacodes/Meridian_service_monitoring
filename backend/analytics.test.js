@@ -37,11 +37,21 @@ test('filtering to search updates totals, comparisons and chart data together', 
   assert.equal(daily.at(-1).p95Ms, 1389)
 })
 
+test('the latency card follows search even when reports was slower on a given day', () => {
+  const { summary, daily } = buildAnalytics(records)
+  const day = daily.find(entry => entry.date === '2026-10-24')
+  assert.equal(summary.latencyService, 'search')
+  assert.equal(day.latencyService, 'reports')
+  assert.equal(day.p95Ms, 993)
+  assert.equal(day.summaryP95Ms, 765)
+})
+
 test('keeps the gateway gap visible and averages the middle two latency values', () => {
   const { daily, summary } = buildAnalytics(records, 'web-gateway')
   const gap = daily.find(day => day.date === '2026-10-19')
   assert.equal(gap.requests, null)
   assert.equal(gap.p95Ms, null)
+  assert.equal(gap.summaryP95Ms, null)
   assert.equal(summary.previous.observations, 6)
   assert.equal(summary.previous.medianDailyP95Ms, 44.5)
 })

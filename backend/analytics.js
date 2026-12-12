@@ -61,7 +61,7 @@ function compareWeeks(rows, period, previousPeriod, latencyService) {
   }
 }
 
-function dailyTrend(rows, firstDate, lastDate) {
+function dailyTrend(rows, firstDate, lastDate, summaryService) {
   const byDate = Map.groupBy(rows, row => row.date)
   const daily = []
   for (let date = firstDate; date <= lastDate; date = shiftDate(date, 1)) {
@@ -72,6 +72,8 @@ function dailyTrend(rows, firstDate, lastDate) {
       ...traffic(day),
       p95Ms: slowest?.p95_ms ?? null,
       latencyService: slowest?.service ?? null,
+      // The latency card follows one service, even on days another service was slower.
+      summaryP95Ms: day.find(row => row.service === summaryService)?.p95_ms ?? null,
       observations: day.length,
     })
   }
@@ -103,6 +105,6 @@ export function buildAnalytics(records, service = null) {
     previousPeriod,
     summary: compareWeeks(rows, period, previousPeriod, latencyService),
     services,
-    daily: dailyTrend(rows, dates[0], latest),
+    daily: dailyTrend(rows, dates[0], latest, latencyService),
   }
 }
