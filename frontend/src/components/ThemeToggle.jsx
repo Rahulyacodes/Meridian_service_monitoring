@@ -4,7 +4,6 @@ import { Moon, Sun } from 'lucide-react'
 export default function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
-  const Icon = dark ? Sun : Moon
 
   function toggleTheme() {
     document.documentElement.classList.toggle('dark', !dark)
@@ -19,9 +18,11 @@ export default function ThemeToggle() {
   return (
     <button
       type="button" title={label} aria-label={label} onClick={toggleTheme}
-      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-canvas text-body transition-colors hover:border-accent/40 hover:bg-accent/10 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="relative flex h-10 w-20 shrink-0 cursor-pointer items-center rounded-full border border-line bg-inset p-1 text-muted shadow-inner hover:border-control"
     >
-      <Icon aria-hidden="true" size={19} />
+      <span aria-hidden="true" className="absolute h-[30px] w-[35px] rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 motion-reduce:transition-none dark:translate-x-full" />
+      <Sun aria-hidden="true" size={17} className="relative flex-1 text-black dark:text-muted" />
+      <Moon aria-hidden="true" size={16} className="relative flex-1 dark:fill-black dark:text-black" />
     </button>
   )
 }

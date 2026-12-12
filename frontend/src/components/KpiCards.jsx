@@ -7,23 +7,23 @@ const Sparkline = lazy(() => import('./Sparkline.jsx'))
 
 function KpiCard({ title, icon: Icon, accent, value, previous, change, points, service, trend, metric }) {
   return (
-    <article className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-xs md:max-lg:p-3.5 xl:p-6">
+    <article className="panel px-5 py-4 md:max-lg:px-3.5 xl:px-6 xl:py-5">
       <div className="flex flex-wrap items-center gap-2 lg:gap-2.5">
-        <span className={`rounded-lg bg-current/10 p-2 ${accent}`}>
-          <Icon aria-hidden="true" size={18} strokeWidth={2.1} />
+        <span className={`rounded-[9px] bg-current/10 p-1.5 ${accent}`}>
+          <Icon aria-hidden="true" size={17} strokeWidth={2.1} />
         </span>
-        <h2 className="text-sm font-semibold text-body">{title}</h2>
+        <h2 className="text-sm font-medium text-body">{title}</h2>
         {service && (
-          <span className="rounded-md bg-accent/10 px-2 py-1 text-xs font-medium text-accent">
+          <span className="rounded-full bg-inset px-2 py-0.5 text-xs font-medium text-muted">
             <span className="sr-only">Highest median daily p95 for </span>{service}
           </span>
         )}
       </div>
-      <div className="my-3 flex items-center justify-between gap-2">
-        <p className="whitespace-nowrap text-[2rem] font-semibold leading-tight tracking-tight lg:text-4xl xl:text-[2.5rem]">
+      <div className="mt-2 mb-1.5 flex items-center justify-between gap-2">
+        <p className="whitespace-nowrap text-[2rem] font-medium leading-tight tracking-[-0.05em] lg:text-4xl xl:text-[2.5rem]">
           {value}
         </p>
-        <div className={`h-14 w-2/5 min-w-0 ${accent}`}>
+        <div className={`h-13 w-[38%] min-w-0 ${accent}`}>
           <Suspense fallback={null}>
             <Sparkline data={trend} metric={metric} />
           </Suspense>
@@ -44,7 +44,7 @@ export default function KpiCards({ dashboard }) {
   const { current, previous, changes, latencyService } = summary
 
   return (
-    <section aria-label="Performance metrics" className="grid gap-4 md:grid-cols-3 xl:gap-5">
+    <section aria-label="Performance metrics" className="grid gap-4 md:grid-cols-3">
       <KpiCard
         title="Error rate" icon={Percent} accent="text-rate"
         value={formatRate(current.errorRate)} previous={previousPeriod && formatRate(previous.errorRate)}

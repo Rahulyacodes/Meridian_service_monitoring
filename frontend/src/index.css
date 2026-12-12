@@ -11,35 +11,54 @@
 
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
-  --color-canvas: #f7f9fc;
+  --color-canvas: #f6f6f7;
   --color-panel: #ffffff;
-  --color-line: #e1e7f0;
-  --color-control: #cbd5e1;
-  --color-ink: #10182d;
-  --color-body: #34445c;
-  --color-muted: #50627c;
-  --color-accent: #493bd5;
-  --color-latency: #5145ef;
-  --color-rate: #ef325d;
-  --color-failures: #ed600b;
+  --color-inset: #f2f2f3;
+  --color-line: #e5e5e7;
+  --color-control: #d7d7da;
+  --color-ink: #171717;
+  --color-body: #3e3e42;
+  --color-muted: #656569;
+  --color-accent: #6541cf;
+  --color-rate: #7955e5;
+  --color-latency: #0f9782;
+  --color-failures: #e66c26;
+  --color-other: #bcbcc3;
 }
 
 :root.dark {
   color-scheme: dark;
-  --color-canvas: #0c1120;
-  --color-panel: #151e30;
-  --color-line: #2a374e;
-  --color-control: #41516c;
-  --color-ink: #f2f5fc;
-  --color-body: #d0daed;
-  --color-muted: #a4b4cf;
-  --color-accent: #b1abff;
-  --color-latency: #9c92ff;
-  --color-rate: #ff678b;
-  --color-failures: #ff9956;
+  --color-canvas: #080808;
+  --color-panel: #151515;
+  --color-inset: #202020;
+  --color-line: #292929;
+  --color-control: #383838;
+  --color-ink: #f7f7f7;
+  --color-body: #d5d5d5;
+  --color-muted: #a4a4a4;
+  --color-accent: #b9a6ff;
+  --color-rate: #ad94ff;
+  --color-latency: #67dbbc;
+  --color-failures: #ffa76e;
+  --color-other: #646464;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-[20px] border border-line bg-panel shadow-xs dark:shadow-none;
+  }
+
+  .chart-title {
+    @apply text-[17px] font-semibold tracking-tight;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
