@@ -34,9 +34,9 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
     <>
       <KpiCards dashboard={dashboard} />
       <InsightBanner dashboard={dashboard} onSelectService={onSelectService} />
-      {dashboard.daily.length > 1 && (
+      {(dashboard.daily.length > 1 || !dashboard.service) && (
         <Suspense fallback={<p role="status">Loading trends…</p>}>
-          <TrendCharts daily={dashboard.daily} service={dashboard.service} />
+          <TrendCharts dashboard={dashboard} />
         </Suspense>
       )}
       <ServiceTable dashboard={dashboard} onSelectService={onSelectService} />
@@ -64,11 +64,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line bg-panel">
-        <div className="mx-auto flex min-h-17 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
+      <header className="border-b border-line bg-panel dark:bg-canvas">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <img src="/beacon.svg" width="38" height="38" alt="" />
-            <span className="text-[1.35rem] font-bold tracking-tight">Beacon</span>
+            <img src="/beacon.svg" width="34" height="34" alt="" />
+            <span className="text-[1.35rem] font-semibold tracking-[-0.04em]">Beacon</span>
             <span className="ml-2 hidden border-l border-line pl-4 text-sm font-medium text-muted sm:block">
               Service monitoring
             </span>
@@ -78,7 +78,7 @@ export default function App() {
               <div className="flex items-center gap-2 text-right text-xs text-muted sm:text-sm">
                 <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
                 <span>
-                  <span className="max-[360px]:sr-only">Data through </span>
+                  <span className="max-[400px]:sr-only">Data through </span>
                   <time className="block font-medium sm:inline" dateTime={available.to}>{formatDate(available.to)}</time>
                 </span>
               </div>
@@ -87,14 +87,14 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-8 sm:py-7">
+        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 ref={overview} tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 ref={overview} tabIndex={-1} className="text-2xl font-medium tracking-[-0.04em] sm:text-[1.9rem]">
               Performance overview
             </h1>
             {period && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
                 <CalendarDays aria-hidden="true" size={16} />
                 <span className="font-medium text-ink">{formatPeriod(period)}</span>
                 <span>{previousPeriod ? `vs ${formatPeriod(previousPeriod)}` : 'Not enough history to compare'}</span>
