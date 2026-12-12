@@ -18,9 +18,9 @@ export default function Sparkline({ data, metric }) {
           </defs>
           <YAxis hide domain={['dataMin', 'dataMax']} />
           <Area
-            shape={<AreaWithGaps metric={metric} compact />}
             dataKey={metric}
             type="monotone"
+            shape={<AreaWithGaps metric={metric} compact />}
             stroke="currentColor"
             strokeWidth={2.25}
             fill={`url(#${fillId})`}

@@ -9,6 +9,11 @@ export function coverage(day, metric) {
   return count < day.expectedObservations ? 'partial' : 'complete'
 }
 
+// Only empty slots need placeholders. Partial days still have a measured value.
+export function missingDates(daily, metric) {
+  return daily.filter(day => coverage(day, metric) === 'missing').map(day => day.date)
+}
+
 // A dashed span runs from the last complete point to the next one.
 export function curveSpans(points, metric) {
   const spans = []

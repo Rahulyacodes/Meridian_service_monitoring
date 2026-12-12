@@ -10,6 +10,7 @@
     "dev:api": "node --watch backend/index.js",
     "dev:web": "vite frontend",
     "build": "vite build frontend",
+    "start": "node backend/index.js --serve-ui",
     "test": "node --test"
   },
   "dependencies": {

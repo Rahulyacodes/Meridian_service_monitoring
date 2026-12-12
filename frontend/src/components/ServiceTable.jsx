@@ -54,7 +54,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         )}
       </div>
       <table aria-labelledby="service-table-title" className="w-full text-left text-sm tabular-nums max-lg:block lg:text-right">
-        <thead className="border-y border-line bg-inset text-xs text-muted max-lg:sr-only">
+        <thead className="border-y border-line bg-inset/70 text-[11px] font-medium uppercase tracking-[0.08em] text-muted max-lg:sr-only">
           <tr>
             <th scope="col" className="px-5 py-3 text-left font-medium xl:px-6">Service</th>
             {columns.map(({ key, label }) => (
@@ -66,37 +66,57 @@ export default function ServiceTable({ dashboard, onSelectService }) {
           </tr>
         </thead>
         <tbody key={sortBy} className="divide-y divide-line text-body max-lg:block max-lg:border-t max-lg:border-line">
-          {rows.map(row => (
-            <tr key={row.service} className="hover:bg-inset/70 focus-within:bg-inset/70 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-4 sm:max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
-              <th scope="row" className="col-span-full text-left font-semibold lg:px-5 lg:py-2 xl:px-6">
-                {dashboard.service ? row.service : (
-                  <button
-                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-ink hover:text-accent"
-                    onClick={() => onSelectService(row.service)}
-                  >
-                    {row.service}
-                    <ArrowUpRight aria-hidden="true" className="text-muted" size={15} />
-                  </button>
-                )}
-              </th>
-              {columns.map(({ key, label, format, count }) => (
-                <td key={key} className={`lg:px-4 lg:py-3 lg:last:pr-6 ${key === 'errorRatePoints' ? 'text-xs' : ''}`}>
-                  <span aria-hidden="true" className="mb-1 block text-xs text-muted lg:hidden">{label}</span>
-                  {format(row[key])}
-                  {count && row[count] < row.expectedObservations && (
-                    <span className="block text-xs text-amber-800 dark:text-amber-300">
-                      {row[count]}/{row.expectedObservations} records
-                    </span>
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {rows.map(row => {
+            const insight = dashboard.insights?.find(item => item.service === row.service)
+            return (
+              <tr key={row.service} className="hover:bg-inset/70 focus-within:bg-inset/70 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-4 sm:max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
+                <th scope="row" className="col-span-full text-left font-semibold lg:px-5 lg:py-2 xl:px-6">
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    {dashboard.service ? row.service : (
+                      <button
+                        className="inline-flex cursor-pointer items-center gap-1 py-2 text-ink hover:text-accent"
+                        onClick={() => onSelectService(row.service)}
+                      >
+                        {row.service}
+                        <ArrowUpRight aria-hidden="true" className="text-muted" size={15} />
+                      </button>
+                    )}
+                    {insight && (
+                      <span
+                        title={insight.priority === 'high'
+                          ? 'Error rate and latency both crossed their thresholds'
+                          : insight.errorRateUp ? 'Error rate crossed its threshold' : 'Latency crossed its threshold'}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                          insight.priority === 'high'
+                            ? 'bg-orange-100 text-orange-800 ring-1 ring-orange-600/10 dark:bg-orange-400/15 dark:text-orange-300'
+                            : 'bg-amber-100 text-amber-800 ring-1 ring-amber-600/10 dark:bg-amber-400/15 dark:text-amber-300'
+                        }`}
+                      >
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                        {insight.priority === 'high' ? 'Action' : 'Watch'}
+                      </span>
+                    )}
+                  </span>
+                </th>
+                {columns.map(({ key, label, format, count }) => (
+                  <td key={key} className={`lg:px-4 lg:py-3 lg:last:pr-6 ${key === 'errorRatePoints' ? 'text-xs' : ''}`}>
+                    <span aria-hidden="true" className="mb-1 block text-xs text-muted lg:hidden">{label}</span>
+                    {format(row[key])}
+                    {count && row[count] < row.expectedObservations && (
+                      <span className="block text-xs text-amber-800 dark:text-amber-300">
+                        {row[count]}/{row.expectedObservations} records
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
       {dashboard.previousPeriod && (
         <p className="border-t border-line px-4 py-3.5 text-xs text-muted sm:px-5 xl:px-6">
-          Rate change compares error rates with the previous period in percentage points (pp).
+          Rate change is measured in percentage points (pp) against the previous period. Action means both error rate and latency crossed their thresholds. Watch means one did.
         </p>
       )}
     </section>

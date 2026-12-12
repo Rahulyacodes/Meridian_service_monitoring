@@ -9,8 +9,17 @@
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: Sora;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/sora-latin-wght.woff2") format("woff2");
+}
+
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Sora, Inter, system-ui, sans-serif;
   --color-canvas: #f7f7f8;
   --color-panel: #ffffff;
   --color-inset: #f3f3f5;
@@ -46,18 +55,61 @@
 }
 
 body {
-  background: var(--color-canvas);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(70rem 34rem at 88% -12%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 62%),
+    radial-gradient(55rem 28rem at -8% -6%, color-mix(in srgb, var(--color-latency) 6%, transparent), transparent 58%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--color-ink);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 @layer components {
   .panel {
     @apply min-w-0 rounded-2xl border border-line bg-panel;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 2%);
+    box-shadow: 0 1px 2px rgb(17 17 27 / 4%), 0 12px 32px -22px rgb(17 17 27 / 22%);
+  }
+
+  :root.dark .panel {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 18px 40px -26px rgb(0 0 0 / 72%);
+  }
+
+  /* A metric-tinted edge that hugs the rounded top corners and fades down the sides. */
+  .panel-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      to bottom,
+      currentColor 0%,
+      color-mix(in srgb, currentColor 50%, transparent) 32%,
+      transparent 64%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.8;
+    pointer-events: none;
   }
 
   .chart-title {
     @apply text-base font-semibold tracking-tight sm:text-[17px];
+  }
+
+  .eyebrow {
+    @apply text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-accent;
+  }
+
+  .brand-word {
+    font-family: var(--font-display);
+    letter-spacing: -0.045em;
   }
 }
 
