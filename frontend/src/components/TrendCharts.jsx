@@ -3,7 +3,7 @@ import {
   Area, AreaChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { formatDate, formatLatency, formatNumber, formatRate } from '../formatters.js'
-import GapLines from './GapLines.jsx'
+import AreaWithGaps from './AreaWithGaps.jsx'
 
 const shortDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -85,11 +85,11 @@ function TrendChart({ daily, title, description, metric, color }) {
               cursor={{ stroke: color, strokeDasharray: '4 4', strokeOpacity: 0.65 }}
             />
             <Area
+              shape={<AreaWithGaps />}
               type="monotone" dataKey={metric} stroke={color} strokeWidth={2.5}
               fill={`url(#${fillId})`} fillOpacity={1} isAnimationActive={false}
               activeDot={{ fill: color, stroke: 'white', strokeWidth: 2, r: 5 }}
             />
-            <GapLines data={daily} metric={metric} color={color} />
             {latest[metric] != null && (
               <ReferenceDot x={latest.date} y={latest[metric]} r={4} fill={color} stroke="white" strokeWidth={1.5} />
             )}
