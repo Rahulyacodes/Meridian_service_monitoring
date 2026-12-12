@@ -98,3 +98,14 @@ test('a single missing service day stays empty instead of shifting the dates', (
   assert.equal(result.summary.changes.errorRatePoints, null)
   assert.deepEqual(result.insights, [])
 })
+
+test('daily coverage distinguishes a missing record from a missing latency reading', () => {
+  const { daily } = buildAnalytics(records, null, reportingPeriods(records, { days: '30' }))
+  assert.deepEqual(daily.filter(day => day.observations < day.expectedObservations)
+    .map(day => day.date), ['2026-10-19'])
+  assert.deepEqual(daily.filter(day => day.latencyObservations < day.observations)
+    .map(day => day.date), ['2026-10-05', '2026-10-15'])
+  assert.equal(daily[18].observations, 7)
+  assert.equal(daily[18].expectedObservations, 8)
+  assert.ok(daily[18].errors > 0)
+})

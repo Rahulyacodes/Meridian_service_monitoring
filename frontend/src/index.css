@@ -24,6 +24,7 @@
   --color-latency: #098672;
   --color-failures: #d85a1a;
   --color-other: #bcbcc3;
+  --color-gap: #b56006;
 }
 
 :root.dark {
@@ -41,6 +42,7 @@
   --color-latency: #67dbbc;
   --color-failures: #ffa76e;
   --color-other: #646464;
+  --color-gap: #ffd166;
 }
 
 body {
