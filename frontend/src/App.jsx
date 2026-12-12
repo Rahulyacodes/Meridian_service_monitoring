@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Activity, CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
+import InsightBanner from './components/InsightBanner.jsx'
 import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
 import ServiceTable from './components/ServiceTable.jsx'
@@ -26,6 +27,7 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
   return (
     <>
       <KpiCards dashboard={dashboard} />
+      <InsightBanner dashboard={dashboard} onSelectService={onSelectService} />
       <Suspense fallback={<p role="status">Loading trends…</p>}>
         <TrendCharts daily={dashboard.daily} service={dashboard.service} />
       </Suspense>

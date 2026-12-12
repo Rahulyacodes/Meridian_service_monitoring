@@ -20,7 +20,7 @@ export function createApp({ records, quality }) {
     }
 
     const analytics = buildAnalytics(records, service) ?? {
-      period: null, previousPeriod: null, summary: null, services: [], daily: [],
+      period: null, previousPeriod: null, summary: null, services: [], daily: [], insights: [],
     }
     response.json({
       service,
