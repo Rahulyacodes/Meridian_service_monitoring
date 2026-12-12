@@ -9,3 +9,17 @@ export function formatDate(date) {
 export function formatPeriod({ from, to }) {
   return dateFormat.formatRange(new Date(from), new Date(to))
 }
+
+const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
+export function formatNumber(value) {
+  return Number.isFinite(value) ? numberFormat.format(value) : '—'
+}
+
+export function formatRate(value) {
+  return Number.isFinite(value) ? `${value.toFixed(2)}%` : '—'
+}
+
+export function formatLatency(value) {
+  return Number.isFinite(value) ? `${formatNumber(value)} ms` : '—'
+}
