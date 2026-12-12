@@ -1,14 +1,15 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Activity, CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
 import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
+import ServiceTable from './components/ServiceTable.jsx'
 import { formatDate, formatPeriod } from './formatters.js'
 import { useApi } from './useApi.js'
 
 const TrendCharts = lazy(() => import('./components/TrendCharts.jsx'))
 
-function DashboardContent({ loading, failed, dashboard, onRetry }) {
+function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService }) {
   if (failed) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
@@ -28,18 +29,26 @@ function DashboardContent({ loading, failed, dashboard, onRetry }) {
       <Suspense fallback={<p role="status">Loading trends…</p>}>
         <TrendCharts daily={dashboard.daily} service={dashboard.service} />
       </Suspense>
+      <ServiceTable dashboard={dashboard} onSelectService={onSelectService} />
       <DataCoverage dashboard={dashboard} />
     </>
   )
 }
 
 export default function App() {
+  const overview = useRef(null)
   const [service, setService] = useState('')
   const [retry, setRetry] = useState(0)
   const options = useApi('/api/services', retry)
   const query = service ? `?service=${encodeURIComponent(service)}` : ''
   const dashboard = useApi(`/api/dashboard${query}`, retry)
   const { period, previousPeriod } = dashboard.data ?? {}
+
+  function showService(name) {
+    setService(name)
+    overview.current.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -65,7 +74,9 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Weekly overview</h1>
+            <h1 ref={overview} tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Weekly overview
+            </h1>
             {period && (
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
                 <CalendarDays aria-hidden="true" size={16} />
@@ -82,6 +93,7 @@ export default function App() {
           failed={options.error || dashboard.error}
           dashboard={dashboard.data}
           onRetry={() => setRetry(retry + 1)}
+          onSelectService={showService}
         />
       </main>
     </div>
