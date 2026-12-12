@@ -1,4 +1,4 @@
-// Weekly comparisons use both a relative and an absolute increase so that
+// Period comparisons use both a relative and an absolute increase so that
 // small changes on a low baseline don't trigger an alert.
 function increased(current, previous, minimumIncrease) {
   return current != null && previous != null &&
@@ -7,9 +7,9 @@ function increased(current, previous, minimumIncrease) {
 
 export function findInsights(services, totalErrors) {
   const insights = []
-  for (const { service, current, previous, expectedObservationsPerWeek } of services) {
-    const complete = field => current[field] === expectedObservationsPerWeek &&
-      previous[field] === expectedObservationsPerWeek
+  for (const { service, current, previous, expectedObservations } of services) {
+    const complete = field => current[field] === expectedObservations &&
+      previous[field] === expectedObservations
 
     const errorRateUp = complete('observations') &&
       increased(current.errorRate, previous.errorRate, 0.5)

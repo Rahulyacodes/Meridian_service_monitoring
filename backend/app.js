@@ -1,5 +1,6 @@
 import express from 'express'
 import { buildAnalytics } from './analytics.js'
+import { reportingPeriods } from './periods.js'
 
 export function createApp({ records, quality }) {
   const app = express()
@@ -19,7 +20,15 @@ export function createApp({ records, quality }) {
       return response.status(400).json({ error: 'Choose one service from /api/services.' })
     }
 
-    const analytics = buildAnalytics(records, service) ?? {
+    const periods = reportingPeriods(records, request.query)
+    if (records.length && !periods) {
+      return response.status(400).json({
+        error: 'Choose 7, 14 or 30 days, or provide valid from and to dates within the dataset.',
+      })
+    }
+
+    const analytics = buildAnalytics(records, service, periods) ?? {
+      available: null,
       period: null, previousPeriod: null, summary: null, services: [], daily: [], insights: [],
     }
     response.json({
