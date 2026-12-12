@@ -42,12 +42,12 @@ export default function DateFilter({ value, onChange, available, period }) {
   }
 
   return (
-    <div ref={container} className="relative sm:w-46" onKeyDown={event => {
+    <div ref={container} className="relative min-w-0 min-[370px]:flex-1 sm:w-46 sm:flex-none" onKeyDown={event => {
       if (open && event.key === 'Escape') close()
     }}>
       <button
         ref={trigger} aria-expanded={open} disabled={!available}
-        className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-panel px-3.5 text-sm font-medium shadow-xs hover:border-muted focus-visible:outline-accent disabled:opacity-60"
+        className="flex h-11 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-control bg-panel px-3 text-[13px] sm:h-10 sm:text-sm font-medium shadow-xs hover:border-muted focus-visible:outline-accent disabled:opacity-60"
         onClick={() => setOpen(!open)}
       >
         <CalendarDays aria-hidden="true" size={17} className="text-muted" />
@@ -56,7 +56,7 @@ export default function DateFilter({ value, onChange, available, period }) {
         <ChevronDown aria-hidden="true" size={17} className="ml-auto text-muted" />
       </button>
       {open && available && (
-        <div className="absolute left-0 z-20 mt-2 w-full rounded-xl border border-line bg-panel p-2 text-sm shadow-xl dark:shadow-black/60 sm:w-80 lg:right-0 lg:left-auto">
+        <div className="date-menu absolute left-0 z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-line bg-panel p-2 text-sm shadow-xl dark:shadow-black/60 sm:w-80 lg:right-0 lg:left-auto">
           {[7, 14, 30].map(days => (
             <button
               key={days} aria-pressed={value.days === days}

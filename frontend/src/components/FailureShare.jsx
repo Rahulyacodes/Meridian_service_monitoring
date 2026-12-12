@@ -1,3 +1,4 @@
+import { reveal } from '../reveal.js'
 import { useId, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Pie, PieChart } from 'recharts'
@@ -11,7 +12,7 @@ export default function FailureShare({ services, totals }) {
   const [active, setActive] = useState(0)
   if (!totals.errors) {
     return (
-      <section className="panel p-5">
+      <section ref={reveal} className="panel p-5">
         <h2 className="chart-title">Failure share</h2>
         <p className="mt-2 text-sm text-muted">No failures recorded for this period.</p>
       </section>
@@ -35,7 +36,7 @@ export default function FailureShare({ services, totals }) {
   const selected = groups[active]
 
   return (
-    <section className="panel flex flex-col justify-between gap-3 p-5 xl:px-6" aria-label="Failure share">
+    <section ref={reveal} className="panel flex flex-col justify-between gap-3 p-4 sm:p-5 xl:px-6" aria-label="Failure share">
       <div>
         <h2 className="chart-title">Failure share</h2>
         <p className="mt-1 text-[13px] text-muted">
@@ -62,8 +63,8 @@ export default function FailureShare({ services, totals }) {
               onClick={(_, index) => setActive(index)}
             />
           </PieChart>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <b className="text-2xl font-medium tracking-[-0.04em]">{formatNumber(selected.errors)}</b>
+          <div key={selected.name} aria-hidden="true" className="ring-label pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <b className="text-2xl font-[550] tracking-[-0.04em]">{formatNumber(selected.errors)}</b>
             <span className="text-xs text-muted">{selected.name}</span>
           </div>
         </div>

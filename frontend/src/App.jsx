@@ -23,25 +23,29 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
       </div>
     )
   }
-  if (loading) return <p role="status" className="text-sm text-muted">Loading service data…</p>
+  if (loading && !dashboard) {
+    return <p role="status" className="loading-note text-sm text-muted">Loading service data…</p>
+  }
   if (!dashboard.summary) return <p role="status">No service data available.</p>
 
   if (!dashboard.summary.current.observations) {
     return <p role="status">No records for this selection. Try another date or service.</p>
   }
 
+  // Keep the previous layout in place while a new filter request is in flight.
+  const selection = JSON.stringify([dashboard.service, dashboard.period])
   return (
-    <>
+    <div key={selection} aria-busy={loading} inert={loading} className="dashboard grid grid-cols-1 gap-3 sm:gap-4">
       <KpiCards dashboard={dashboard} />
       <InsightBanner dashboard={dashboard} onSelectService={onSelectService} />
       {(dashboard.daily.length > 1 || !dashboard.service) && (
-        <Suspense fallback={<p role="status">Loading trends…</p>}>
+        <Suspense fallback={<p role="status" className="loading-note h-80 text-sm text-muted">Loading trends…</p>}>
           <TrendCharts dashboard={dashboard} />
         </Suspense>
       )}
       <ServiceTable dashboard={dashboard} onSelectService={onSelectService} />
       <DataCoverage dashboard={dashboard} />
-    </>
+    </div>
   )
 }
 
@@ -63,9 +67,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen">
       <header className="border-b border-line bg-panel dark:bg-canvas">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
+        <div className="intro mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
           <div className="flex items-center gap-2.5">
             <img src="/beacon.svg" width="34" height="34" alt="" />
             <span className="text-[1.35rem] font-semibold tracking-[-0.04em]">Beacon</span>
@@ -87,21 +91,21 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-8 sm:py-7">
-        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 ref={overview} tabIndex={-1} className="text-2xl font-medium tracking-[-0.04em] sm:text-[1.9rem]">
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-6">
+        <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="intro">
+            <h1 ref={overview} tabIndex={-1} className="text-2xl leading-tight font-[550] tracking-[-0.04em] sm:text-[1.875rem]">
               Performance overview
             </h1>
             {period && (
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+              <p className="mt-1.5 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
                 <CalendarDays aria-hidden="true" size={16} />
                 <span className="font-medium text-ink">{formatPeriod(period)}</span>
                 <span>{previousPeriod ? `vs ${formatPeriod(previousPeriod)}` : 'Not enough history to compare'}</span>
               </p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <div className="filters flex shrink-0 flex-col gap-2 min-[370px]:flex-row sm:gap-3">
             <DateFilter value={range} onChange={setRange} available={available} period={period} />
             <ServiceFilter services={options.data?.services ?? []} value={service} onChange={setService} />
           </div>
