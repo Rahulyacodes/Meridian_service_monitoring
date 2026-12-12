@@ -3,6 +3,7 @@ import {
   Area, AreaChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { formatDate, formatLatency, formatNumber, formatRate } from '../formatters.js'
+import GapLines from './GapLines.jsx'
 
 const shortDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -39,6 +40,7 @@ function TrendChart({ daily, title, description, metric, color }) {
   const fillId = useId()
   const latest = daily.at(-1)
   const isRate = metric === 'errorRate'
+  const missingDays = daily.filter(day => day[metric] == null && !(isRate && day.requests === 0)).length
   const range = shortDate.formatRange(new Date(daily[0].date), new Date(latest.date))
   const ticks = daily
     .filter((_, index) => index === 0 || (index + 1) % 5 === 0 || index === daily.length - 1)
@@ -50,7 +52,15 @@ function TrendChart({ daily, title, description, metric, color }) {
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         <span className="text-xs text-slate-500">{range}</span>
       </div>
-      <p className="mt-1 text-sm text-slate-600">{description}</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <p className="text-sm text-slate-600">{description}</p>
+        {missingDays > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 text-xs font-medium leading-5 text-amber-800">
+            <span aria-hidden="true" className="w-4 border-t-2 border-dashed" />
+            {missingDays} missing {missingDays === 1 ? 'day' : 'days'}
+          </span>
+        )}
+      </div>
       <div className="mt-5 h-52 sm:h-56">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={daily} margin={{ top: 10, right: 8, bottom: 0, left: 0 }} aria-label={title}>
@@ -79,6 +89,7 @@ function TrendChart({ daily, title, description, metric, color }) {
               fill={`url(#${fillId})`} fillOpacity={1} isAnimationActive={false}
               activeDot={{ fill: color, stroke: 'white', strokeWidth: 2, r: 5 }}
             />
+            <GapLines data={daily} metric={metric} color={color} />
             {latest[metric] != null && (
               <ReferenceDot x={latest.date} y={latest[metric]} r={4} fill={color} stroke="white" strokeWidth={1.5} />
             )}
