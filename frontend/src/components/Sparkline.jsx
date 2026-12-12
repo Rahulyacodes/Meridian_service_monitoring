@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import GapLines from './GapLines.jsx'
+import { Area, AreaChart, ResponsiveContainer, YAxis } from 'recharts'
+import AreaWithGaps from './AreaWithGaps.jsx'
 
 export default function Sparkline({ data, metric }) {
   const fillId = useId()
@@ -16,9 +16,9 @@ export default function Sparkline({ data, metric }) {
               <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <XAxis hide dataKey="date" />
           <YAxis hide domain={['dataMin', 'dataMax']} />
           <Area
+            shape={<AreaWithGaps />}
             dataKey={metric}
             type="monotone"
             stroke="currentColor"
@@ -27,7 +27,6 @@ export default function Sparkline({ data, metric }) {
             fillOpacity={1}
             isAnimationActive={false}
           />
-          <GapLines data={data} metric={metric} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
