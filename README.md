@@ -2,11 +2,11 @@
 
 A service monitoring dashboard for a ten-minute morning review. The supplied file covers eight services from 1–30 October 2026.
 
-**Start with Search.** In the last seven days it accounted for 42,156 of 62,655 failed requests (67%). Its error rate rose from 0.84% to 2.70% and its median daily p95 rose from 264 ms to 1,102 ms. Select **View search** to see when the slowdown began.
+**Start with Search.** In the last seven days it accounted for 42,156 of 62,655 failed requests (67%). Its error rate rose from 0.84% to 2.70% and its median daily p95 rose from 264 ms to 1,102 ms. Select **View search** and choose **P95 latency** to see when the slowdown began.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/beacon-dark.png">
-  <img src="docs/beacon-light.png" alt="Beacon showing the Search alert and seven days of error rate and latency trends">
+  <img src="docs/beacon-light.png" alt="Beacon showing the Search alert, daily error rates and the share of failures by service">
 </picture>
 
 ## Run locally
@@ -24,6 +24,10 @@ Open [Beacon](http://127.0.0.1:5180). Vite forwards API calls to Express on port
 - **Error rate** divides total failures by total requests so busy services carry their share of the traffic. Changes are in percentage points.
 - **P95 latency** uses the median of a service’s daily p95 readings. With all services selected, the card tracks the slowest service by this measure across both periods. The chart shows the highest p95 each day, which can come from different services. Daily percentiles alone cannot give a request-level p95 for the entire period.
 - **Failed requests** counts the impact. Sort the service table by this column to find where the most requests failed.
+
+**Daily trends** switches between error rate, p95 latency and failure count. The line charts mark the peak reading. In the single-service view, daily failure bars sit beside the trend so you can compare timing.
+
+**Failure share** groups the three services with the most failures and combines the rest. Select a slice or its legend entry to compare traffic share with failure share. For example, Search handled 15.0% of requests but accounted for 67.3% of recorded failures in the default week.
 
 The default window ends on the latest date in the file. Choose 7, 14 or 30 days, or enter an inclusive date range. Comparisons use the immediately preceding period of equal length. If the file starts too late for that comparison, Beacon hides changes and alerts. Single-day views omit trend charts.
 

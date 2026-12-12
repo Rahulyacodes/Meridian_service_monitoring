@@ -1,118 +1,180 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import {
-  Area, AreaChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { formatDate, formatLatency, formatNumber, formatRate } from '../formatters.js'
 import AreaWithGaps from './AreaWithGaps.jsx'
+import FailureShare from './FailureShare.jsx'
 
 const shortDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', timeZone: 'UTC',
 })
 const tick = { fill: 'var(--color-muted)', fontSize: 12 }
+const metrics = {
+  errorRate: { label: 'Error rate', color: 'var(--color-rate)', format: value => `${Number(value.toFixed(3))}%` },
+  p95Ms: { label: 'P95 latency', color: 'var(--color-latency)', format: formatLatency },
+  errors: { label: 'Failures', color: 'var(--color-failures)', format: formatNumber },
+}
 
 function DayTooltip({ active, payload, metric }) {
   const day = payload?.[0]?.payload
   if (!active || !day) return null
-  const isRate = metric === 'errorRate'
 
   return (
-    <div role="status" className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs leading-5 text-white shadow-lg">
-      <p className="mb-1 text-slate-300">{formatDate(day.date)}</p>
+    <div role="status" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-xs leading-5 text-white shadow-lg">
+      <p className="mb-1 text-neutral-300">{formatDate(day.date)}</p>
       {day[metric] == null ? (
-        <p>{isRate && day.requests === 0 ? 'No requests' : 'No data recorded'}</p>
-      ) : isRate ? (
+        <p>{metric === 'errorRate' && day.requests === 0 ? 'No requests' : 'No data recorded'}</p>
+      ) : metric === 'p95Ms' ? (
+        <>
+          <p className="font-semibold">{formatLatency(day.p95Ms)} p95</p>
+          <p>{day.latencyService}</p>
+        </>
+      ) : (
         <>
           <p className="font-semibold">{formatRate(day.errorRate)} error rate</p>
           <p>{formatNumber(day.errors)} failures</p>
           <p>{formatNumber(day.requests)} requests</p>
-        </>
-      ) : (
-        <>
-          <p className="font-semibold">{formatLatency(day.p95Ms)} p95</p>
-          <p>{day.latencyService}</p>
         </>
       )}
     </div>
   )
 }
 
-function TrendChart({ daily, title, description, metric, color }) {
-  const fillId = useId()
-  const latest = daily.at(-1)
-  const lastRecorded = daily.findLast(day => day[metric] != null)
-  const isRate = metric === 'errorRate'
-  const missingDays = daily.filter(day => day[metric] == null && !(isRate && day.requests === 0)).length
-  const range = shortDate.formatRange(new Date(daily[0].date), new Date(latest.date))
+// Keep the peak label inside the plot, including on the first and last days.
+function Peak({ cx, cy, color, label, at }) {
+  const x = at < 0.33 ? -6 : at > 0.67 ? -102 : -54
+  return (
+    <g pointerEvents="none">
+      <circle cx={cx} cy={cy} r={10} fill={color} opacity={0.2} />
+      <circle cx={cx} cy={cy} r={5} fill={color} stroke="var(--color-panel)" strokeWidth={2} />
+      <rect x={cx + x} y={cy - 35} width={108} height={23} rx={11.5} fill="var(--color-ink)" />
+      <text x={cx + x + 54} y={cy - 19.5} fontSize={11.5} fontWeight={500} textAnchor="middle" fill="var(--color-panel)">
+        Peak {label}
+      </text>
+    </g>
+  )
+}
+
+function DailyPlot({ daily, metric }) {
+  const id = useId()
+  const { label, color, format } = metrics[metric]
+  const bars = metric === 'errors'
+  const Chart = bars ? BarChart : AreaChart
+  const peak = daily.reduce((best, day) =>
+    day[metric] != null && (!best || day[metric] > best[metric]) ? day : best, null)
   const step = Math.ceil((daily.length - 1) / 6)
   const ticks = daily
     .filter((_, index) => index % step === 0 || index === daily.length - 1)
     .map(day => day.date)
 
+  if (!peak) return <p className="py-16 text-center text-sm text-muted">No readings available.</p>
+
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-xs xl:p-6">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
-        <span className="text-xs text-muted">{range}</span>
+    <div className="mt-1 h-55 sm:h-59">
+      <ResponsiveContainer width="100%" height="100%">
+        <Chart data={daily} margin={{ top: bars ? 24 : 38, right: 8, bottom: 0, left: 0 }} aria-label={`Daily ${label.toLowerCase()}`}>
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.36} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.01} />
+            </linearGradient>
+            <pattern id={id + '-dots'} patternUnits="userSpaceOnUse" width="8" height="8">
+              <circle cx="4" cy="4" r="1" fill={color} opacity="0.22" />
+            </pattern>
+            <pattern id={id + '-area'} patternUnits="userSpaceOnUse" width="100%" height="100%">
+              <rect width="100%" height="100%" fill={`url(#${id})`} />
+              <rect width="100%" height="100%" fill={`url(#${id}-dots)`} />
+            </pattern>
+            <pattern id={id + '-tiles'} patternUnits="userSpaceOnUse" width="100%" height="9">
+              <rect width="100%" height="7" rx="2" fill={color} />
+            </pattern>
+          </defs>
+          <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="3 4" />
+          <XAxis
+            dataKey="date" axisLine={false} tickLine={false} tick={tick} tickMargin={10}
+            ticks={ticks} tickFormatter={date => shortDate.format(new Date(date))}
+            interval="preserveStartEnd" minTickGap={10} padding={bars ? undefined : { left: 4, right: 6 }}
+          />
+          <YAxis
+            axisLine={false} tickLine={false} tick={tick} tickMargin={8} width={metric === 'p95Ms' ? 72 : 58}
+            tickFormatter={format} allowDecimals={!bars}
+          />
+          <Tooltip
+            content={<DayTooltip metric={metric} />} filterNull={false} isAnimationActive={false}
+            cursor={bars ? { fill: 'var(--color-inset)' } : { stroke: color, strokeDasharray: '4 4', strokeOpacity: 0.65 }}
+          />
+          {bars ? (
+            <Bar dataKey={metric} maxBarSize={36} fill={`url(#${id}-tiles)`} isAnimationActive={false} />
+          ) : (
+            <Area
+              shape={<AreaWithGaps />} type="monotone" dataKey={metric} stroke={color} strokeWidth={2.5}
+              fill={`url(#${id}-area)`} fillOpacity={1} isAnimationActive={false}
+              activeDot={{ fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
+            />
+          )}
+          {!bars && (
+            <ReferenceDot
+              x={peak.date} y={peak[metric]}
+              shape={<Peak color={color} at={daily.indexOf(peak) / (daily.length - 1)}
+                label={metric === 'errorRate' ? formatRate(peak[metric]) : format(peak[metric])} />}
+            />
+          )}
+        </Chart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function TrendPanel({ daily, service, failuresOnly = false }) {
+  const [metric, setMetric] = useState(failuresOnly ? 'errors' : 'errorRate')
+  const missing = daily.filter(day => day[metric] == null && !(metric === 'errorRate' && day.requests === 0)).length
+  const descriptions = {
+    errorRate: service ? 'Share of requests that failed' : 'Weighted by requests across all services',
+    p95Ms: service ? '95th percentile response time' : 'Highest service p95 each day',
+    errors: 'Number of failed requests per day',
+  }
+
+  return (
+    <section className="panel p-5 xl:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="chart-title flex min-h-9 items-center">{failuresOnly ? 'Daily failures' : 'Daily trends'}</h2>
+        {!failuresOnly && (
+          <div role="group" aria-label="Trend metric" className="inline-flex rounded-full bg-inset p-1">
+            {Object.entries(metrics).filter(([key]) => !service || key !== 'errors').map(([key, item]) => (
+              <button
+                key={key} aria-pressed={key === metric} onClick={() => setMetric(key)}
+                className="cursor-pointer rounded-full px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3 dark:aria-pressed:bg-neutral-700"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <p className="text-sm text-muted">{description}</p>
-        {missingDays > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 dark:bg-amber-400/10 px-2 text-xs font-medium leading-5 text-amber-800 dark:text-amber-300">
-            <span aria-hidden="true" className="w-4 border-t-2 border-dashed" />
-            {missingDays} missing {missingDays === 1 ? 'day' : 'days'}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+        {descriptions[metric]}
+        {missing > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 text-xs font-medium leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
+            {metric !== 'errors' && <span aria-hidden="true" className="w-4 border-t-2 border-dashed" />}
+            {missing} missing {missing === 1 ? 'day' : 'days'}
           </span>
         )}
       </div>
-      <div className="mt-5 h-52 sm:h-56">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={daily} margin={{ top: 10, right: 8, bottom: 0, left: 0 }} aria-label={title}>
-            <defs>
-              <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity={0.18} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.01} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="4 4" />
-            <XAxis
-              dataKey="date" axisLine={false} tickLine={false} tick={tick} tickMargin={10}
-              ticks={ticks} tickFormatter={date => shortDate.format(new Date(date))}
-              interval="preserveStartEnd" minTickGap={10} padding={{ left: 4, right: 6 }}
-            />
-            <YAxis
-              axisLine={false} tickLine={false} tick={tick} tickMargin={8} width={72}
-              tickFormatter={value => isRate ? `${Number(value.toFixed(3))}%` : formatLatency(value)}
-            />
-            <Tooltip
-              content={<DayTooltip metric={metric} />} filterNull={false} isAnimationActive={false}
-              cursor={{ stroke: color, strokeDasharray: '4 4', strokeOpacity: 0.65 }}
-            />
-            <Area
-              shape={<AreaWithGaps />}
-              type="monotone" dataKey={metric} stroke={color} strokeWidth={2.5}
-              fill={`url(#${fillId})`} fillOpacity={1} isAnimationActive={false}
-              activeDot={{ fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
-            />
-            {lastRecorded && (
-              <ReferenceDot x={lastRecorded.date} y={lastRecorded[metric]} r={4} fill={color} stroke="var(--color-panel)" strokeWidth={1.5} />
-            )}
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      <DailyPlot daily={daily} metric={metric} />
     </section>
   )
 }
 
-export default function TrendCharts({ daily, service }) {
+export default function TrendCharts({ dashboard }) {
+  const { daily, service, services, summary } = dashboard
+  const hasTrend = daily.length > 1
   return (
-    <div className="grid gap-4 lg:grid-cols-2 xl:gap-5">
-      <TrendChart
-        daily={daily} metric="errorRate" color="var(--color-rate)" title="Daily error rate"
-        description={service ? 'Share of requests that failed' : 'Weighted by requests across all services'}
-      />
-      <TrendChart
-        daily={daily} metric="p95Ms" color="var(--color-latency)" title="Daily p95 latency"
-        description={service ? '95th percentile response time' : 'Highest service p95 each day'}
-      />
+    <div className={`grid gap-4 ${hasTrend ? 'lg:grid-cols-[1.55fr_minmax(398px,1fr)]' : ''}`}>
+      {hasTrend && <TrendPanel daily={daily} service={service} />}
+      {service
+        ? <TrendPanel daily={daily} service={service} failuresOnly />
+        : <FailureShare services={services} totals={summary.current} />}
     </div>
   )
 }

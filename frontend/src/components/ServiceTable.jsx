@@ -22,16 +22,16 @@ export default function ServiceTable({ dashboard, onSelectService }) {
     .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity))
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-xs">
+    <section className="panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 xl:px-6">
         <div>
-          <h2 id="service-table-title" className="font-semibold tracking-tight">Service breakdown</h2>
-          <p className="mt-1 text-sm text-muted">{formatPeriod(dashboard.period)}</p>
+          <h2 id="service-table-title" className="chart-title">Service breakdown</h2>
+          <p className="mt-0.5 text-[13px] text-muted">{formatPeriod(dashboard.period)}</p>
         </div>
         {dashboard.service ? (
           <button
             onClick={() => onSelectService('')}
-            className="cursor-pointer py-2 text-sm font-medium text-accent hover:underline"
+            className="cursor-pointer py-2 text-sm font-medium text-ink hover:text-accent hover:underline"
           >
             Show all services
           </button>
@@ -53,7 +53,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         )}
       </div>
       <table aria-labelledby="service-table-title" className="w-full text-left text-sm tabular-nums max-lg:block lg:text-right">
-        <thead className="border-y border-line bg-canvas text-xs text-muted max-lg:sr-only">
+        <thead className="border-y border-line bg-inset text-xs text-muted max-lg:sr-only">
           <tr>
             <th scope="col" className="px-5 py-3 text-left font-medium xl:px-6">Service</th>
             {columns.map(({ key, label }) => (
@@ -70,11 +70,11 @@ export default function ServiceTable({ dashboard, onSelectService }) {
               <th scope="row" className="col-span-full text-left font-semibold lg:px-5 lg:py-2 xl:px-6">
                 {dashboard.service ? row.service : (
                   <button
-                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-accent hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-ink hover:text-accent hover:underline"
                     onClick={() => onSelectService(row.service)}
                   >
                     {row.service}
-                    <ArrowUpRight aria-hidden="true" size={15} />
+                    <ArrowUpRight aria-hidden="true" className="text-muted" size={15} />
                   </button>
                 )}
               </th>
