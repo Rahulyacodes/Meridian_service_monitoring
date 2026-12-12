@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Activity, CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
 import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
 import { formatDate, formatPeriod } from './formatters.js'
 import { useApi } from './useApi.js'
+
+const TrendCharts = lazy(() => import('./components/TrendCharts.jsx'))
 
 function DashboardContent({ loading, failed, dashboard, onRetry }) {
   if (failed) {
@@ -23,6 +25,9 @@ function DashboardContent({ loading, failed, dashboard, onRetry }) {
   return (
     <>
       <KpiCards dashboard={dashboard} />
+      <Suspense fallback={<p role="status">Loading trends…</p>}>
+        <TrendCharts daily={dashboard.daily} service={dashboard.service} />
+      </Suspense>
       <DataCoverage dashboard={dashboard} />
     </>
   )
