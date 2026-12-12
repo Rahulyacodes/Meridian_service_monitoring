@@ -1,36 +1,36 @@
 import { useId } from 'react'
 import { AreaRevealShape, Curve } from 'recharts'
+import { curveSpans } from '../chartCoverage.js'
 
-export default function AreaWithGaps(props) {
-  const clipId = useId()
+export default function AreaWithGaps({ metric, compact, gapsOnly, ...props }) {
+  const id = useId()
   const { points, type, stroke, strokeWidth } = props
-  if (points.every(point => Number.isFinite(point.y))) return <AreaRevealShape {...props} />
-
-  // Both strokes follow the same curve so the slope matches at each join.
-  // Cover the dashes with a solid stroke only across runs of recorded days.
-  const spans = []
-  let start = null
-  for (const [index, point] of points.entries()) {
-    if (!Number.isFinite(point.y)) continue
-    start ??= point.x
-    if (!Number.isFinite(points[index + 1]?.y)) {
-      if (point.x > start) spans.push({ x: start, width: point.x - start })
-      start = null
-    }
+  const spans = curveSpans(points, metric)
+  if (!spans.some(span => span.dashed)) {
+    return gapsOnly ? null : <AreaRevealShape {...props} />
   }
 
+  // Clip two copies of the very same curve to keep the slope continuous at each join.
+  const curve = { points, type, connectNulls: true, fill: 'none', strokeWidth }
   return (
     <>
       <defs>
-        <clipPath id={clipId}>
-          {spans.map(span => <rect key={span.x} {...span} height="100%" />)}
-        </clipPath>
+        {[false, true].map(dashed => (
+          <clipPath key={String(dashed)} id={id + dashed}>
+            {spans.filter(span => span.dashed === dashed).map(({ start, end }) => (
+              <rect key={start} x={start} width={end - start} height="100%" />
+            ))}
+          </clipPath>
+        ))}
       </defs>
-      <AreaRevealShape {...props} connectNulls strokeDasharray="3 3" />
-      <Curve
-        points={points} type={type} connectNulls fill="none"
-        stroke={stroke} strokeWidth={strokeWidth} clipPath={`url(#${clipId})`}
-      />
+      {!gapsOnly && (
+        <>
+          <AreaRevealShape {...props} connectNulls stroke="none" />
+          <Curve {...curve} stroke={stroke} clipPath={`url(#${id}false)`} />
+        </>
+      )}
+      <Curve {...curve} className="gap-curve" stroke="var(--color-gap)"
+        strokeDasharray={compact ? '2.5 2.5' : '6 4'} clipPath={`url(#${id}true)`} />
     </>
   )
 }

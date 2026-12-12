@@ -51,7 +51,7 @@ Express reads [the JSON file](data/service-usage.json) at startup. [Cleaning](ba
 
 - `npm test` runs the Node tests for cleaning, date windows, calculations, alerts and API responses.
 - `npm run build` creates the production frontend in `frontend/dist`.
-- To check missing data, select **web-gateway** and **Last 14 days**. Hover over 19 Oct. Switch themes with the top-right icon to verify that both filters stay selected.
+- To see [the dashed curves](docs/missing-data.png), select **web-gateway** and **Last 14 days**. Hover over 19 Oct. The gateway has no record that day. Switch to **All services** to see a partial day with 7 of 8 records. Amber dashes flag both cases without adding estimates to the totals.
 
 ## What I would change
 

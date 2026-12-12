@@ -1,7 +1,8 @@
+import { coverage } from '../chartCoverage.js'
 import { reveal } from '../reveal.js'
 import { useId, useState } from 'react'
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { formatDate, formatLatency, formatNumber, formatRate } from '../formatters.js'
 import AreaWithGaps from './AreaWithGaps.jsx'
@@ -24,6 +25,11 @@ function DayTooltip({ active, payload, metric }) {
   return (
     <div role="status" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-xs leading-5 text-white shadow-lg">
       <p className="mb-1 text-neutral-300">{formatDate(day.date)}</p>
+      {coverage(day, metric) === 'partial' && (
+        <p className="text-amber-300">
+          Partial data · {metric === 'p95Ms' ? day.latencyObservations : day.observations}/{day.expectedObservations} records
+        </p>
+      )}
       {day[metric] == null ? (
         <p>{metric === 'errorRate' && day.requests === 0 ? 'No requests' : 'No data recorded'}</p>
       ) : metric === 'p95Ms' ? (
@@ -57,11 +63,11 @@ function Peak({ cx, cy, color, label, at }) {
   )
 }
 
-function DailyPlot({ daily, metric }) {
+function DailyPlot({ daily, metric, hasGaps }) {
   const id = useId()
   const { label, color, format } = metrics[metric]
   const bars = metric === 'errors'
-  const Chart = bars ? BarChart : AreaChart
+  const Chart = bars ? ComposedChart : AreaChart
   const peak = daily.reduce((best, day) =>
     day[metric] != null && (!best || day[metric] > best[metric]) ? day : best, null)
   const step = Math.ceil((daily.length - 1) / 6)
@@ -105,13 +111,15 @@ function DailyPlot({ daily, metric }) {
             content={<DayTooltip metric={metric} />} filterNull={false} isAnimationActive={false}
             cursor={bars ? { fill: 'var(--color-inset)' } : { stroke: color, strokeDasharray: '4 4', strokeOpacity: 0.65 }}
           />
-          {bars ? (
+          {bars && (
             <Bar dataKey={metric} maxBarSize={36} fill={`url(#${id}-tiles)`} isAnimationActive={false} />
-          ) : (
+          )}
+          {(!bars || hasGaps) && (
             <Area
-              shape={<AreaWithGaps />} type="monotone" dataKey={metric} stroke={color} strokeWidth={2.5}
+              shape={<AreaWithGaps metric={metric} gapsOnly={bars} />} type="monotone"
+              dataKey={metric} stroke={color} strokeWidth={2.5} zIndex={bars ? 500 : undefined}
               fill={`url(#${id}-area)`} fillOpacity={1} isAnimationActive={false}
-              activeDot={{ fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
+              activeDot={bars ? false : { fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
             />
           )}
           {!bars && (
@@ -129,7 +137,8 @@ function DailyPlot({ daily, metric }) {
 
 function TrendPanel({ daily, service, failuresOnly = false }) {
   const [metric, setMetric] = useState(failuresOnly ? 'errors' : 'errorRate')
-  const missing = daily.filter(day => day[metric] == null && !(metric === 'errorRate' && day.requests === 0)).length
+  const missing = daily.filter(day => coverage(day, metric) === 'missing').length
+  const partial = daily.filter(day => coverage(day, metric) === 'partial').length
   const descriptions = {
     errorRate: service ? 'Share of requests that failed' : 'Weighted by requests across all services',
     p95Ms: service ? '95th percentile response time' : 'Highest service p95 each day',
@@ -155,14 +164,14 @@ function TrendPanel({ daily, service, failuresOnly = false }) {
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
         {descriptions[metric]}
-        {missing > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 text-xs font-medium leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
-            {metric !== 'errors' && <span aria-hidden="true" className="w-4 border-t-2 border-dashed" />}
-            {missing} missing {missing === 1 ? 'day' : 'days'}
+        {[['missing', missing], ['partial', partial]].map(([status, count]) => count > 0 && (
+          <span key={status} className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 text-xs font-medium leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
+            <span aria-hidden="true" className="w-4 border-t-2 border-dashed border-gap" />
+            {count} {status} {count === 1 ? 'day' : 'days'}
           </span>
-        )}
+        ))}
       </div>
-      <DailyPlot key={metric} daily={daily} metric={metric} />
+      <DailyPlot key={metric} daily={daily} metric={metric} hasGaps={missing + partial > 0} />
     </section>
   )
 }
