@@ -2,9 +2,11 @@
 
 **Eight services. Ten minutes. Who gets your first call?**
 
-Take a tour of **[Meridian][app]** or [run it locally](#run-locally) to explore all 30 days.
+Try **[Meridian][app]** live or [run it locally](#run-locally) to explore all 30 days.
 
-[app]: #the-morning-check
+> Render spins down the app after 15 minutes of inactivity. The first visit after that may take about a minute to load.
+
+[app]: https://meridian-service-monitoring.onrender.com/
 
 ## The morning check
 
