@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Activity, CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
+import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
 import { formatDate, formatPeriod } from './formatters.js'
 import { useApi } from './useApi.js'
@@ -19,7 +20,12 @@ function DashboardContent({ loading, failed, dashboard, onRetry }) {
   if (loading) return <p role="status" className="text-sm text-slate-600">Loading service data…</p>
   if (!dashboard.summary) return <p role="status">No service data available.</p>
 
-  return <DataCoverage dashboard={dashboard} />
+  return (
+    <>
+      <KpiCards dashboard={dashboard} />
+      <DataCoverage dashboard={dashboard} />
+    </>
+  )
 }
 
 export default function App() {
