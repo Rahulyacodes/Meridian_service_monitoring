@@ -22,12 +22,17 @@ export default function InsightBanner({ dashboard, onSelectService }) {
 
   const { service, priority, errorRateUp, latencyUp, errorShare } = alert
   const { current, previous } = dashboard.services.find(row => row.service === service)
-  const severity = priority === 'high'
-    ? 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300'
-    : 'bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300'
+  const high = priority === 'high'
+  const severity = high
+    ? 'bg-orange-100 text-orange-800 ring-1 ring-orange-600/10 dark:bg-orange-400/15 dark:text-orange-300'
+    : 'bg-amber-100 text-amber-800 ring-1 ring-amber-600/10 dark:bg-amber-400/15 dark:text-amber-300'
+  const tint = high
+    ? 'from-orange-50/90 via-panel to-panel dark:from-orange-400/[0.07]'
+    : 'from-amber-50/90 via-panel to-panel dark:from-amber-400/[0.07]'
 
   return (
-    <section ref={reveal} aria-label="Service alert" className="panel flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 xl:px-6">
+    <section ref={reveal} aria-label="Service alert" className={`panel relative flex flex-col gap-3 overflow-hidden bg-gradient-to-r py-3 pr-4 pl-5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pl-6 xl:px-6 xl:pl-7 ${tint}`}>
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${high ? 'bg-failures' : 'bg-amber-500'}`} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <h2 className="flex items-center gap-2.5 text-sm font-semibold">
           <span className={`rounded-full p-2 ${severity}`}>

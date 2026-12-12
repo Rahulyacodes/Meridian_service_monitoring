@@ -68,18 +68,22 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line bg-panel dark:bg-canvas">
-        <div className="intro mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <img src="/beacon.svg" width="34" height="34" alt="" />
-            <span className="text-[1.35rem] font-semibold tracking-[-0.04em]">Beacon</span>
-            <span className="ml-2 hidden border-l border-line pl-4 text-sm font-medium text-muted sm:block">
-              Service monitoring
-            </span>
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-panel/95 backdrop-blur-xl dark:bg-canvas/95">
+        <div className="intro mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-8">
+          <div className="flex items-center gap-3">
+            <img src="/meridian.svg" width="38" height="38" alt="" className="size-[38px] shrink-0 rounded-[12px] shadow-sm ring-1 ring-black/5" />
+            <div className="flex flex-col leading-none">
+              <span className="brand-word text-[1.4rem] font-semibold text-ink">
+                Meridian<span className="text-accent">.</span>
+              </span>
+              <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-muted sm:block">
+                Service monitoring
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-5">
+          <div className="flex items-center gap-2 sm:gap-4">
             {available && (
-              <div className="flex items-center gap-2 text-right text-xs text-muted sm:text-sm">
+              <div className="flex items-center gap-2 text-right text-xs text-muted max-[350px]:sr-only sm:text-sm">
                 <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
                 <span>
                   <span className="max-[400px]:sr-only">Data through </span>
@@ -87,14 +91,16 @@ export default function App() {
                 </span>
               </div>
             )}
+            <span aria-hidden="true" className="hidden h-8 w-px bg-line sm:block" />
             <ThemeToggle />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-6">
-        <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:flex-row lg:items-center lg:justify-between">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+        <div className="mb-5 flex flex-col gap-3 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="intro">
-            <h1 ref={overview} tabIndex={-1} className="text-2xl leading-tight font-[550] tracking-[-0.04em] sm:text-[1.875rem]">
+            <p className="eyebrow mb-2">Daily performance brief</p>
+            <h1 ref={overview} tabIndex={-1} className="font-display text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-[1.95rem]">
               Performance overview
             </h1>
             {period && (

@@ -1,8 +1,9 @@
-import { coverage } from '../chartCoverage.js'
+import { coverage, missingDates } from '../chartCoverage.js'
 import { reveal } from '../reveal.js'
 import { useId, useState } from 'react'
 import {
-  Area, AreaChart, Bar, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, CartesianGrid, ComposedChart, ReferenceArea, ReferenceDot,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { formatDate, formatLatency, formatNumber, formatRate } from '../formatters.js'
 import AreaWithGaps from './AreaWithGaps.jsx'
@@ -63,7 +64,19 @@ function Peak({ cx, cy, color, label, at }) {
   )
 }
 
-function DailyPlot({ daily, metric, hasGaps }) {
+// ReferenceArea spans the date's entire slot, even when Recharts skips a null bar.
+const maxBarSize = 36
+function MissingBar({ x, y, width, height, fill }) {
+  if (!width || !height) return null
+  const barWidth = Math.min(maxBarSize, width * 0.8)
+  return (
+    <rect className="missing-bar" aria-hidden="true" pointerEvents="none"
+      x={x + (width - barWidth) / 2} y={y + 1} width={barWidth} height={height - 2}
+      rx={4} fill={fill} stroke="var(--color-gap)" strokeDasharray="4 4" strokeWidth={1.5} />
+  )
+}
+
+function DailyPlot({ daily, metric }) {
   const id = useId()
   const { label, color, format } = metrics[metric]
   const bars = metric === 'errors'
@@ -96,6 +109,9 @@ function DailyPlot({ daily, metric, hasGaps }) {
             <pattern id={id + '-tiles'} patternUnits="userSpaceOnUse" width="100%" height="9">
               <rect width="100%" height="7" rx="2" fill={color} />
             </pattern>
+            <pattern id={id + '-hatch'} patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
+              <rect width="2" height="7" fill="var(--color-gap)" opacity="0.22" />
+            </pattern>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="3 4" />
           <XAxis
@@ -112,14 +128,17 @@ function DailyPlot({ daily, metric, hasGaps }) {
             cursor={bars ? { fill: 'var(--color-inset)' } : { stroke: color, strokeDasharray: '4 4', strokeOpacity: 0.65 }}
           />
           {bars && (
-            <Bar dataKey={metric} maxBarSize={36} fill={`url(#${id}-tiles)`} isAnimationActive={false} />
+            <Bar dataKey={metric} maxBarSize={maxBarSize} fill={`url(#${id}-tiles)`} isAnimationActive={false} />
           )}
-          {(!bars || hasGaps) && (
+          {bars && missingDates(daily, metric).map(date => (
+            <ReferenceArea key={date} x1={date} x2={date} shape={<MissingBar />} fill={`url(#${id}-hatch)`} />
+          ))}
+          {!bars && (
             <Area
-              shape={<AreaWithGaps metric={metric} gapsOnly={bars} />} type="monotone"
-              dataKey={metric} stroke={color} strokeWidth={2.5} zIndex={bars ? 500 : undefined}
-              fill={`url(#${id}-area)`} fillOpacity={1} isAnimationActive={false}
-              activeDot={bars ? false : { fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
+              type="monotone" dataKey={metric} shape={<AreaWithGaps metric={metric} />}
+              stroke={color} strokeWidth={2.5} fill={`url(#${id}-area)`} fillOpacity={1}
+              isAnimationActive={false}
+              activeDot={{ fill: color, stroke: 'var(--color-panel)', strokeWidth: 2, r: 5 }}
             />
           )}
           {!bars && (
@@ -150,12 +169,13 @@ function TrendPanel({ daily, service, failuresOnly = false }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="chart-title flex items-center sm:min-h-9">{failuresOnly ? 'Daily failures' : 'Daily trends'}</h2>
         {!failuresOnly && (
-          <div role="group" aria-label="Trend metric" className="inline-flex rounded-full bg-inset p-1">
+          <div role="group" aria-label="Trend metric" className="inline-flex rounded-full bg-inset p-1 ring-1 ring-line/70">
             {Object.entries(metrics).filter(([key]) => !service || key !== 'errors').map(([key, item]) => (
               <button
                 key={key} aria-pressed={key === metric} onClick={() => setMetric(key)}
-                className="cursor-pointer rounded-full px-2.5 py-2 text-xs sm:py-1.5 font-medium text-muted hover:text-ink aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3 dark:aria-pressed:bg-neutral-700"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-medium text-muted hover:text-ink aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3 sm:py-1.5 dark:aria-pressed:bg-neutral-700"
               >
+                <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: item.color }} />
                 {item.label}
               </button>
             ))}
@@ -166,12 +186,14 @@ function TrendPanel({ daily, service, failuresOnly = false }) {
         {descriptions[metric]}
         {[['missing', missing], ['partial', partial]].map(([status, count]) => count > 0 && (
           <span key={status} className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 text-xs font-medium leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
-            <span aria-hidden="true" className="w-4 border-t-2 border-dashed border-gap" />
+            <span aria-hidden="true" className={metric === 'errors'
+              ? 'h-3 w-2.5 rounded-xs border border-dashed border-gap'
+              : 'w-4 border-t-2 border-dashed border-gap'} />
             {count} {status} {count === 1 ? 'day' : 'days'}
           </span>
         ))}
       </div>
-      <DailyPlot key={metric} daily={daily} metric={metric} hasGaps={missing + partial > 0} />
+      <DailyPlot key={metric} daily={daily} metric={metric} />
     </section>
   )
 }

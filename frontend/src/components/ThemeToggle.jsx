@@ -9,7 +9,7 @@ export default function ThemeToggle() {
     document.documentElement.classList.toggle('dark', !dark)
     setDark(!dark)
     try {
-      localStorage.setItem('beacon-theme', dark ? 'light' : 'dark')
+      localStorage.setItem('meridian-theme', dark ? 'light' : 'dark')
     } catch {
       // Private browsing can block storage. The switch still works for this visit.
     }

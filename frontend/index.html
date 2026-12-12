@@ -3,12 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Beacon · Service monitoring</title>
-    <link rel="icon" type="image/svg+xml" href="/beacon.svg" />
+    <meta name="description" content="Meridian is a service monitoring dashboard for a ten-minute morning review." />
+    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
+    <title>Meridian · Service monitoring</title>
+    <link rel="icon" type="image/svg+xml" href="/meridian.svg" />
+    <link rel="preload" href="/fonts/sora-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Restore the selected theme before the first paint. Light is the default.
       try {
-        if (localStorage.getItem('beacon-theme') === 'dark') {
+        if (localStorage.getItem('meridian-theme') === 'dark') {
           document.documentElement.classList.add('dark')
         }
       } catch {

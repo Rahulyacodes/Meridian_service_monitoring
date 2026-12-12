@@ -8,9 +8,9 @@ const Sparkline = lazy(() => import('./Sparkline.jsx'))
 
 function KpiCard({ title, icon: Icon, accent, value, previous, change, points, service, trend, metric }) {
   return (
-    <article ref={reveal} className="panel px-4 py-3.5 sm:py-4 lg:px-5 xl:px-6 xl:py-[18px]">
-      <div className="flex flex-wrap items-center gap-2 lg:gap-2.5">
-        <span className={`rounded-[9px] bg-current/10 p-1.5 ${accent}`}>
+    <article ref={reveal} className={`panel panel-accent relative overflow-hidden px-4 py-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:py-[18px] lg:px-5 xl:px-6 ${accent}`}>
+      <div className="relative flex flex-wrap items-center gap-2 lg:gap-2.5">
+        <span className={`rounded-[10px] bg-current/10 p-1.5 ring-1 ring-current/15 ${accent}`}>
           <Icon aria-hidden="true" size={17} strokeWidth={2.1} />
         </span>
         <h2 className="text-sm font-[550] text-body">{title}</h2>
@@ -20,8 +20,8 @@ function KpiCard({ title, icon: Icon, accent, value, previous, change, points, s
           </span>
         )}
       </div>
-      <div className="mt-1 mb-1 md:mt-2 md:mb-1.5 flex items-center justify-between gap-2">
-        <p className="whitespace-nowrap text-[2rem] font-[550] leading-tight tracking-[-0.045em] lg:text-4xl xl:text-[2.5rem]">
+      <div className="relative mt-1 mb-1 flex items-center justify-between gap-2 md:mt-2 md:mb-1.5">
+        <p className="whitespace-nowrap text-[2rem] font-semibold leading-tight tracking-[-0.05em] text-ink tabular-nums lg:text-4xl xl:text-[2.5rem]">
           {value}
         </p>
         <div className={`h-11 w-[39%] md:h-13 min-w-0 ${accent}`}>
@@ -31,7 +31,7 @@ function KpiCard({ title, icon: Icon, accent, value, previous, change, points, s
         </div>
       </div>
       {previous && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted tabular-nums xl:text-[13px]">
+        <p className="relative flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted tabular-nums xl:text-[13px]">
           <Change value={change} points={points} />
           {previous !== '—' && <span>vs {previous} <span className="md:max-xl:sr-only">previous period</span></span>}
         </p>
