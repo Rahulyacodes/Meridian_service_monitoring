@@ -3,7 +3,7 @@ import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { formatCost, formatLatency, formatNumber, formatPeriod, formatRate } from '../formatters.js'
 import Change from './Change.jsx'
 
-const columns = [
+const metrics = [
   { key: 'requests', label: 'Requests', format: formatNumber },
   { key: 'errors', label: 'Failed requests', format: formatNumber },
   { key: 'errorRate', label: 'Error rate', format: formatRate },
@@ -14,6 +14,7 @@ const columns = [
 
 export default function ServiceTable({ dashboard, onSelectService }) {
   const [sortBy, setSortBy] = useState('errorRate')
+  const columns = dashboard.previousPeriod ? metrics : metrics.filter(column => column.key !== 'errorRatePoints')
   const rows = dashboard.services
     .map(({ service, current, changes }) => ({ service, ...current, errorRatePoints: changes.errorRatePoints }))
     .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity))
@@ -85,9 +86,11 @@ export default function ServiceTable({ dashboard, onSelectService }) {
           ))}
         </tbody>
       </table>
-      <p className="border-t border-slate-200 px-5 py-3.5 text-xs text-slate-600 xl:px-6">
-        Rate change compares error rates with the previous week in percentage points (pp).
-      </p>
+      {dashboard.previousPeriod && (
+        <p className="border-t border-slate-200 px-5 py-3.5 text-xs text-slate-600 xl:px-6">
+          Rate change compares error rates with the previous period in percentage points (pp).
+        </p>
+      )}
     </section>
   )
 }

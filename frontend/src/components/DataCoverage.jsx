@@ -3,9 +3,9 @@ import { formatDate } from '../formatters.js'
 
 export default function DataCoverage({ dashboard }) {
   const { summary, period, previousPeriod, dataQuality, service } = dashboard
-  const { current, previous, expectedObservationsPerWeek: expected } = summary
+  const { current, previous, expectedObservations: expected } = summary
   const gaps = dataQuality.missingServiceDays.filter(day =>
-    (!service || day.service === service) && day.date >= previousPeriod.from && day.date <= period.to
+    (!service || day.service === service) && day.date >= (previousPeriod ?? period).from && day.date <= period.to
   )
 
   return (
@@ -16,8 +16,8 @@ export default function DataCoverage({ dashboard }) {
           Data coverage
         </h2>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-slate-600 tabular-nums">
-          <span>{current.observations}/{expected} records this week</span>
-          <span>{previous.observations}/{expected} previous week</span>
+          <span>{current.observations}/{expected} records in selected period</span>
+          {previousPeriod && <span>{previous.observations}/{expected} in previous period</span>}
         </p>
       </div>
       {gaps.map(day => (

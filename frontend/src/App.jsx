@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Activity, CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
+import DateFilter from './components/DateFilter.jsx'
 import InsightBanner from './components/InsightBanner.jsx'
 import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
@@ -24,13 +25,19 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
   if (loading) return <p role="status" className="text-sm text-slate-600">Loading service data…</p>
   if (!dashboard.summary) return <p role="status">No service data available.</p>
 
+  if (!dashboard.summary.current.observations) {
+    return <p role="status">No records for this selection. Try another date or service.</p>
+  }
+
   return (
     <>
       <KpiCards dashboard={dashboard} />
       <InsightBanner dashboard={dashboard} onSelectService={onSelectService} />
-      <Suspense fallback={<p role="status">Loading trends…</p>}>
-        <TrendCharts daily={dashboard.daily} service={dashboard.service} />
-      </Suspense>
+      {dashboard.daily.length > 1 && (
+        <Suspense fallback={<p role="status">Loading trends…</p>}>
+          <TrendCharts daily={dashboard.daily} service={dashboard.service} />
+        </Suspense>
+      )}
       <ServiceTable dashboard={dashboard} onSelectService={onSelectService} />
       <DataCoverage dashboard={dashboard} />
     </>
@@ -40,11 +47,13 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
 export default function App() {
   const overview = useRef(null)
   const [service, setService] = useState('')
+  const [range, setRange] = useState({ days: 7 })
   const [retry, setRetry] = useState(0)
   const options = useApi('/api/services', retry)
-  const query = service ? `?service=${encodeURIComponent(service)}` : ''
-  const dashboard = useApi(`/api/dashboard${query}`, retry)
-  const { period, previousPeriod } = dashboard.data ?? {}
+  const query = new URLSearchParams(range)
+  if (service) query.set('service', service)
+  const dashboard = useApi(`/api/dashboard?${query}`, retry)
+  const { period, previousPeriod, available } = dashboard.data ?? {}
 
   function showService(name) {
     setService(name)
@@ -62,32 +71,35 @@ export default function App() {
             </span>
             Service Health
           </div>
-          {period && (
+          {available && (
             <div className="flex items-center gap-2 text-right text-xs text-slate-600 sm:text-sm">
               <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
               <span>
                 Data through{' '}
-                <time className="block font-medium sm:inline" dateTime={period.to}>{formatDate(period.to)}</time>
+                <time className="block font-medium sm:inline" dateTime={available.to}>{formatDate(available.to)}</time>
               </span>
             </div>
           )}
         </div>
       </header>
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 ref={overview} tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Weekly overview
+              Performance overview
             </h1>
             {period && (
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
                 <CalendarDays aria-hidden="true" size={16} />
                 <span className="font-medium text-slate-800">{formatPeriod(period)}</span>
-                <span>vs {formatPeriod(previousPeriod)}</span>
+                <span>{previousPeriod ? `vs ${formatPeriod(previousPeriod)}` : 'Not enough history to compare'}</span>
               </p>
             )}
           </div>
-          <ServiceFilter services={options.data?.services ?? []} value={service} onChange={setService} />
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <DateFilter value={range} onChange={setRange} available={available} period={period} />
+            <ServiceFilter services={options.data?.services ?? []} value={service} onChange={setService} />
+          </div>
         </div>
 
         <DashboardContent
