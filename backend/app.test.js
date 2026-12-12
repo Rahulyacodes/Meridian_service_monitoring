@@ -30,6 +30,9 @@ test('the dashboard returns all services by default and filters to search on req
   assert.equal(all.services.length, 8)
   assert.equal(all.summary.current.errors, 62655)
   assert.equal(all.dataQuality.duplicatesRemoved, 1)
+  assert.deepEqual(all.insights.map(item => item.service), ['search'])
+  assert.equal(all.insights[0].priority, 'high')
+  assert.equal(Math.round(all.insights[0].errorShare), 67)
 
   const search = await fetch(`${api}/dashboard?service=search`).then(response => response.json())
   assert.equal(search.service, 'search')
@@ -39,6 +42,10 @@ test('the dashboard returns all services by default and filters to search on req
   assert.equal(search.daily.length, 30)
   assert.equal(search.daily.at(-1).errors, 9911)
   assert.deepEqual(search.dataQuality, all.dataQuality)
+  assert.equal(search.insights[0].errorShare, null)
+
+  const auth = await fetch(`${api}/dashboard?service=auth-api`).then(response => response.json())
+  assert.deepEqual(auth.insights, [])
 })
 
 test('an invalid, empty or repeated service filter returns a JSON error', async t => {
@@ -58,4 +65,5 @@ test('an empty dataset returns an empty dashboard', async t => {
   assert.equal(dashboard.summary, null)
   assert.deepEqual(dashboard.daily, [])
   assert.deepEqual(dashboard.services, [])
+  assert.deepEqual(dashboard.insights, [])
 })

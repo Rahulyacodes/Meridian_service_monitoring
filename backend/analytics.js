@@ -1,3 +1,5 @@
+import { findInsights } from './insights.js'
+
 function shiftDate(date, days) {
   const day = new Date(date)
   day.setUTCDate(day.getUTCDate() + days)
@@ -100,10 +102,12 @@ export function buildAnalytics(records, service = null) {
     .filter(entry => entry.current.medianDailyP95Ms != null)
     .sort((a, b) => b.current.medianDailyP95Ms - a.current.medianDailyP95Ms)[0]
   const latencyService = service ?? slowest?.service ?? null
+  const summary = compareWeeks(rows, period, previousPeriod, latencyService)
   return {
     period,
     previousPeriod,
-    summary: compareWeeks(rows, period, previousPeriod, latencyService),
+    summary,
+    insights: findInsights(services, service === null ? summary.current.errors : null),
     services,
     daily: dailyTrend(rows, dates[0], latest, latencyService),
   }
