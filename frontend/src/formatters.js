@@ -11,6 +11,11 @@ export function formatPeriod({ from, to }) {
 }
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+const usdFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
+export function formatCost(value) {
+  return Number.isFinite(value) ? usdFormat.format(value) : '—'
+}
 
 export function formatNumber(value) {
   return Number.isFinite(value) ? numberFormat.format(value) : '—'
