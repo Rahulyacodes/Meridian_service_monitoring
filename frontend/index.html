@@ -3,7 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Service Health</title>
+    <title>Beacon · Service monitoring</title>
+    <link rel="icon" type="image/svg+xml" href="/beacon.svg" />
+    <script>
+      // Restore the selected theme before the first paint. Light is the default.
+      try {
+        if (localStorage.getItem('beacon-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Storage is optional.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

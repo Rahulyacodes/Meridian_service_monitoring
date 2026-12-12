@@ -6,7 +6,9 @@ export default function Change({ value, points }) {
 
   const rising = value > 0
   const Arrow = rising ? ArrowUpRight : ArrowDownRight
-  const color = rising ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
+  const color = rising
+    ? 'bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
   const amount = Math.abs(value)
   const minimum = points ? 0.01 : 0.1
   const label = amount < minimum ? `<${minimum}` : amount.toFixed(points ? 2 : 1)

@@ -1,4 +1,5 @@
 @import "tailwindcss" source("./");
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: Inter;
@@ -10,4 +11,35 @@
 
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
+  --color-canvas: #f7f9fc;
+  --color-panel: #ffffff;
+  --color-line: #e1e7f0;
+  --color-control: #cbd5e1;
+  --color-ink: #10182d;
+  --color-body: #34445c;
+  --color-muted: #50627c;
+  --color-accent: #493bd5;
+  --color-latency: #5145ef;
+  --color-rate: #ef325d;
+  --color-failures: #ed600b;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-canvas: #0c1120;
+  --color-panel: #151e30;
+  --color-line: #2a374e;
+  --color-control: #41516c;
+  --color-ink: #f2f5fc;
+  --color-body: #d0daed;
+  --color-muted: #a4b4cf;
+  --color-accent: #b1abff;
+  --color-latency: #9c92ff;
+  --color-rate: #ff678b;
+  --color-failures: #ff9956;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }

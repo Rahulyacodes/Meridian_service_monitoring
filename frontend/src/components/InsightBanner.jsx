@@ -22,8 +22,8 @@ export default function InsightBanner({ dashboard, onSelectService }) {
   const { service, priority, errorRateUp, latencyUp, errorShare } = alert
   const { current, previous } = dashboard.services.find(row => row.service === service)
   const colors = priority === 'high'
-    ? 'border-rose-200 bg-rose-50 text-rose-900'
-    : 'border-amber-200 bg-amber-50 text-amber-900'
+    ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-200'
+    : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200'
 
   return (
     <section aria-label="Service alert" className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4 xl:px-6 ${colors}`}>
@@ -46,7 +46,7 @@ export default function InsightBanner({ dashboard, onSelectService }) {
         </div>
       </div>
       <button
-        className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-current/20 bg-white px-4 text-sm font-semibold shadow-xs hover:border-current/50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:w-full"
+        className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-current/20 bg-panel px-4 text-sm font-semibold shadow-xs hover:border-current/50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:w-full"
         onClick={() => onSelectService(dashboard.service ? '' : service)}
       >
         {dashboard.service ? 'View all services' : `View ${service}`}

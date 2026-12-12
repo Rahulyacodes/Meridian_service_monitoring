@@ -47,20 +47,20 @@ export default function DateFilter({ value, onChange, available, period }) {
     }}>
       <button
         ref={trigger} aria-expanded={open} disabled={!available}
-        className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium shadow-xs hover:border-slate-400 focus-visible:outline-indigo-600 disabled:opacity-60"
+        className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-control bg-panel px-3.5 text-sm font-medium shadow-xs hover:border-muted focus-visible:outline-accent disabled:opacity-60"
         onClick={() => setOpen(!open)}
       >
-        <CalendarDays aria-hidden="true" size={17} className="text-indigo-600" />
+        <CalendarDays aria-hidden="true" size={17} className="text-accent" />
         <span className="sr-only">Date range</span>
         {value.days ? `Last ${value.days} days` : 'Custom range'}
-        <ChevronDown aria-hidden="true" size={17} className="ml-auto text-slate-500" />
+        <ChevronDown aria-hidden="true" size={17} className="ml-auto text-muted" />
       </button>
       {open && available && (
-        <div className="absolute left-0 z-20 mt-2 w-full rounded-xl border border-slate-200 bg-white p-2 text-sm shadow-xl sm:w-80 lg:right-0 lg:left-auto">
+        <div className="absolute left-0 z-20 mt-2 w-full rounded-xl border border-line bg-panel p-2 text-sm shadow-xl sm:w-80 lg:right-0 lg:left-auto">
           {[7, 14, 30].map(days => (
             <button
               key={days} aria-pressed={value.days === days}
-              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 font-medium hover:bg-slate-50 focus-visible:outline-indigo-600 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 font-medium hover:bg-canvas focus-visible:outline-accent aria-pressed:bg-accent/10 aria-pressed:text-accent"
               onClick={() => select({ days })}
             >
               Last {days} days
@@ -68,25 +68,25 @@ export default function DateFilter({ value, onChange, available, period }) {
             </button>
           ))}
           <form
-            className="mt-2 border-t border-slate-200 px-2 pt-3 pb-2"
+            className="mt-2 border-t border-line px-2 pt-3 pb-2"
             onSubmit={applyCustom}
             onInput={event => event.currentTarget.elements.to.setCustomValidity('')}
           >
             <h2 className="font-semibold">Custom range</h2>
-            <p className="mt-1 text-xs text-slate-600">Available {formatPeriod(available)}</p>
+            <p className="mt-1 text-xs text-muted">Available {formatPeriod(available)}</p>
             {['from', 'to'].map(name => (
-              <label key={name} className="mt-3 flex items-center gap-2 text-slate-700">
+              <label key={name} className="mt-3 flex items-center gap-2 text-body">
                 <span className="w-10">{name === 'from' ? 'From' : 'To'}</span>
                 <input
                   required type="date" name={name} min={available.from} max={available.to}
                   defaultValue={period[name]}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 py-2 text-slate-900 focus-visible:outline-indigo-600"
+                  className="min-w-0 flex-1 rounded-md border border-control px-2 py-2 text-ink focus-visible:outline-accent"
                 />
               </label>
             ))}
             <div className="mt-4 flex justify-end gap-2 font-medium">
-              <button type="button" onClick={close} className="cursor-pointer rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Cancel</button>
-              <button className="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">Apply range</button>
+              <button type="button" onClick={close} className="cursor-pointer rounded-lg px-3 py-2 text-body hover:bg-canvas">Cancel</button>
+              <button className="cursor-pointer rounded-lg bg-accent px-4 py-2 text-panel hover:opacity-90">Apply range</button>
             </div>
           </form>
         </div>

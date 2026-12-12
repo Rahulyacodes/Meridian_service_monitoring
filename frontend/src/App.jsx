@@ -1,11 +1,12 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Activity, CalendarDays, Clock3 } from 'lucide-react'
+import { CalendarDays, Clock3 } from 'lucide-react'
 import DataCoverage from './components/DataCoverage.jsx'
 import DateFilter from './components/DateFilter.jsx'
 import InsightBanner from './components/InsightBanner.jsx'
 import KpiCards from './components/KpiCards.jsx'
 import ServiceFilter from './components/ServiceFilter.jsx'
 import ServiceTable from './components/ServiceTable.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
 import { formatDate, formatPeriod } from './formatters.js'
 import { useApi } from './useApi.js'
 
@@ -16,13 +17,13 @@ function DashboardContent({ loading, failed, dashboard, onRetry, onSelectService
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
         Couldn’t load the dashboard.
-        <button className="cursor-pointer font-semibold text-indigo-700 underline" onClick={onRetry}>
+        <button className="cursor-pointer font-semibold text-accent underline" onClick={onRetry}>
           Try again
         </button>
       </div>
     )
   }
-  if (loading) return <p role="status" className="text-sm text-slate-600">Loading service data…</p>
+  if (loading) return <p role="status" className="text-sm text-muted">Loading service data…</p>
   if (!dashboard.summary) return <p role="status">No service data available.</p>
 
   if (!dashboard.summary.current.observations) {
@@ -62,24 +63,28 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-line bg-panel">
         <div className="mx-auto flex min-h-17 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
-          <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-            <span className="rounded-[10px] bg-indigo-600 p-2 text-white">
-              <Activity aria-hidden="true" size={21} strokeWidth={2.5} />
+          <div className="flex items-center gap-2.5">
+            <img src="/beacon.svg" width="38" height="38" alt="" />
+            <span className="text-[1.35rem] font-bold tracking-tight">Beacon</span>
+            <span className="ml-2 hidden border-l border-line pl-4 text-sm font-medium text-muted sm:block">
+              Service monitoring
             </span>
-            Service Health
           </div>
-          {available && (
-            <div className="flex items-center gap-2 text-right text-xs text-slate-600 sm:text-sm">
-              <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
-              <span>
-                Data through{' '}
-                <time className="block font-medium sm:inline" dateTime={available.to}>{formatDate(available.to)}</time>
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 sm:gap-5">
+            {available && (
+              <div className="flex items-center gap-2 text-right text-xs text-muted sm:text-sm">
+                <Clock3 aria-hidden="true" size={16} className="hidden sm:block" />
+                <span>
+                  <span className="max-[360px]:sr-only">Data through </span>
+                  <time className="block font-medium sm:inline" dateTime={available.to}>{formatDate(available.to)}</time>
+                </span>
+              </div>
+            )}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
@@ -89,9 +94,9 @@ export default function App() {
               Performance overview
             </h1>
             {period && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                 <CalendarDays aria-hidden="true" size={16} />
-                <span className="font-medium text-slate-800">{formatPeriod(period)}</span>
+                <span className="font-medium text-ink">{formatPeriod(period)}</span>
                 <span>{previousPeriod ? `vs ${formatPeriod(previousPeriod)}` : 'Not enough history to compare'}</span>
               </p>
             )}
