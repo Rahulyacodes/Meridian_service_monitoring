@@ -1,3 +1,4 @@
+import { reveal } from '../reveal.js'
 import { useState } from 'react'
 import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { formatCost, formatLatency, formatNumber, formatPeriod, formatRate } from '../formatters.js'
@@ -22,8 +23,8 @@ export default function ServiceTable({ dashboard, onSelectService }) {
     .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity))
 
   return (
-    <section className="panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-5 xl:px-6">
+    <section ref={reveal} className="panel overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5 xl:px-6">
         <div>
           <h2 id="service-table-title" className="chart-title">Service breakdown</h2>
           <p className="mt-0.5 text-[13px] text-muted">{formatPeriod(dashboard.period)}</p>
@@ -31,7 +32,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         {dashboard.service ? (
           <button
             onClick={() => onSelectService('')}
-            className="cursor-pointer py-2 text-sm font-medium text-ink hover:text-accent hover:underline"
+            className="cursor-pointer py-2 text-sm font-medium text-ink hover:text-accent"
           >
             Show all services
           </button>
@@ -43,7 +44,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
               <select
                 value={sortBy}
                 onChange={event => setSortBy(event.target.value)}
-                className="h-10 cursor-pointer appearance-none rounded-lg border border-control bg-panel pr-9 pl-3 font-medium text-ink shadow-xs hover:border-muted focus-visible:outline-accent sm:pl-9"
+                className="h-10 cursor-pointer appearance-none rounded-[10px] border border-control bg-panel pr-9 pl-3 font-medium text-ink shadow-xs hover:border-muted focus-visible:outline-accent sm:pl-9"
               >
                 {columns.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
               </select>
@@ -64,13 +65,13 @@ export default function ServiceTable({ dashboard, onSelectService }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line text-body max-lg:block max-lg:border-t max-lg:border-line">
+        <tbody key={sortBy} className="divide-y divide-line text-body max-lg:block max-lg:border-t max-lg:border-line">
           {rows.map(row => (
-            <tr key={row.service} className="hover:bg-canvas max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
+            <tr key={row.service} className="hover:bg-inset/70 focus-within:bg-inset/70 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-4 sm:max-lg:px-5 max-lg:pt-2 max-lg:pb-4 sm:max-lg:grid-cols-3">
               <th scope="row" className="col-span-full text-left font-semibold lg:px-5 lg:py-2 xl:px-6">
                 {dashboard.service ? row.service : (
                   <button
-                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-ink hover:text-accent hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 py-2 text-ink hover:text-accent"
                     onClick={() => onSelectService(row.service)}
                   >
                     {row.service}
@@ -94,7 +95,7 @@ export default function ServiceTable({ dashboard, onSelectService }) {
         </tbody>
       </table>
       {dashboard.previousPeriod && (
-        <p className="border-t border-line px-5 py-3.5 text-xs text-muted xl:px-6">
+        <p className="border-t border-line px-4 py-3.5 text-xs text-muted sm:px-5 xl:px-6">
           Rate change compares error rates with the previous period in percentage points (pp).
         </p>
       )}

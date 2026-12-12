@@ -1,3 +1,4 @@
+import { reveal } from '../reveal.js'
 import { useId, useState } from 'react'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -45,7 +46,7 @@ function DayTooltip({ active, payload, metric }) {
 function Peak({ cx, cy, color, label, at }) {
   const x = at < 0.33 ? -6 : at > 0.67 ? -102 : -54
   return (
-    <g pointerEvents="none">
+    <g className="peak" pointerEvents="none">
       <circle cx={cx} cy={cy} r={10} fill={color} opacity={0.2} />
       <circle cx={cx} cy={cy} r={5} fill={color} stroke="var(--color-panel)" strokeWidth={2} />
       <rect x={cx + x} y={cy - 35} width={108} height={23} rx={11.5} fill="var(--color-ink)" />
@@ -71,7 +72,7 @@ function DailyPlot({ daily, metric }) {
   if (!peak) return <p className="py-16 text-center text-sm text-muted">No readings available.</p>
 
   return (
-    <div className="mt-1 h-55 sm:h-59">
+    <div className="mt-1 h-52 sm:h-58">
       <ResponsiveContainer width="100%" height="100%">
         <Chart data={daily} margin={{ top: bars ? 24 : 38, right: 8, bottom: 0, left: 0 }} aria-label={`Daily ${label.toLowerCase()}`}>
           <defs>
@@ -80,7 +81,7 @@ function DailyPlot({ daily, metric }) {
               <stop offset="100%" stopColor={color} stopOpacity={0.01} />
             </linearGradient>
             <pattern id={id + '-dots'} patternUnits="userSpaceOnUse" width="8" height="8">
-              <circle cx="4" cy="4" r="1" fill={color} opacity="0.22" />
+              <circle cx="4" cy="4" r="1" fill={color} opacity="0.18" />
             </pattern>
             <pattern id={id + '-area'} patternUnits="userSpaceOnUse" width="100%" height="100%">
               <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -136,15 +137,15 @@ function TrendPanel({ daily, service, failuresOnly = false }) {
   }
 
   return (
-    <section className="panel p-5 xl:px-6">
+    <section ref={reveal} className="panel p-4 sm:p-5 xl:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="chart-title flex min-h-9 items-center">{failuresOnly ? 'Daily failures' : 'Daily trends'}</h2>
+        <h2 className="chart-title flex items-center sm:min-h-9">{failuresOnly ? 'Daily failures' : 'Daily trends'}</h2>
         {!failuresOnly && (
           <div role="group" aria-label="Trend metric" className="inline-flex rounded-full bg-inset p-1">
             {Object.entries(metrics).filter(([key]) => !service || key !== 'errors').map(([key, item]) => (
               <button
                 key={key} aria-pressed={key === metric} onClick={() => setMetric(key)}
-                className="cursor-pointer rounded-full px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3 dark:aria-pressed:bg-neutral-700"
+                className="cursor-pointer rounded-full px-2.5 py-2 text-xs sm:py-1.5 font-medium text-muted hover:text-ink aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3 dark:aria-pressed:bg-neutral-700"
               >
                 {item.label}
               </button>
@@ -161,7 +162,7 @@ function TrendPanel({ daily, service, failuresOnly = false }) {
           </span>
         )}
       </div>
-      <DailyPlot daily={daily} metric={metric} />
+      <DailyPlot key={metric} daily={daily} metric={metric} />
     </section>
   )
 }
@@ -170,7 +171,7 @@ export default function TrendCharts({ dashboard }) {
   const { daily, service, services, summary } = dashboard
   const hasTrend = daily.length > 1
   return (
-    <div className={`grid gap-4 ${hasTrend ? 'lg:grid-cols-[1.55fr_minmax(398px,1fr)]' : ''}`}>
+    <div className={`grid gap-3 sm:gap-4 ${hasTrend ? 'lg:grid-cols-[1.55fr_minmax(398px,1fr)]' : ''}`}>
       {hasTrend && <TrendPanel daily={daily} service={service} />}
       {service
         ? <TrendPanel daily={daily} service={service} failuresOnly />

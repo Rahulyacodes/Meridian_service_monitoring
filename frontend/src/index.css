@@ -11,31 +11,31 @@
 
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
-  --color-canvas: #f6f6f7;
+  --color-canvas: #f7f7f8;
   --color-panel: #ffffff;
-  --color-inset: #f2f2f3;
-  --color-line: #e5e5e7;
-  --color-control: #d7d7da;
+  --color-inset: #f3f3f5;
+  --color-line: #e1e1e5;
+  --color-control: #d6d6dc;
   --color-ink: #171717;
   --color-body: #3e3e42;
-  --color-muted: #656569;
+  --color-muted: #606068;
   --color-accent: #6541cf;
-  --color-rate: #7955e5;
-  --color-latency: #0f9782;
-  --color-failures: #e66c26;
+  --color-rate: #754de0;
+  --color-latency: #098672;
+  --color-failures: #d85a1a;
   --color-other: #bcbcc3;
 }
 
 :root.dark {
   color-scheme: dark;
   --color-canvas: #080808;
-  --color-panel: #151515;
+  --color-panel: #141414;
   --color-inset: #202020;
-  --color-line: #292929;
-  --color-control: #383838;
+  --color-line: #2d2d2d;
+  --color-control: #404040;
   --color-ink: #f7f7f7;
   --color-body: #d5d5d5;
-  --color-muted: #a4a4a4;
+  --color-muted: #aeaeae;
   --color-accent: #b9a6ff;
   --color-rate: #ad94ff;
   --color-latency: #67dbbc;
@@ -50,15 +50,70 @@ body {
 
 @layer components {
   .panel {
-    @apply min-w-0 rounded-[20px] border border-line bg-panel shadow-xs dark:shadow-none;
+    @apply min-w-0 rounded-2xl border border-line bg-panel;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 2%);
   }
 
   .chart-title {
-    @apply text-[17px] font-semibold tracking-tight;
+    @apply text-base font-semibold tracking-tight sm:text-[17px];
   }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes trace {
+  from { clip-path: inset(-10% 100% -10% -10%); }
+  to { clip-path: inset(-10%); }
+}
+
+@keyframes rise {
+  from { clip-path: inset(100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .intro, .filters { animation: enter 300ms ease-out backwards; }
+  .loading-note { animation: fade 160ms 150ms backwards; }
+
+  [data-reveal="waiting"]:not(:focus-within) { opacity: 0; }
+  [data-reveal="visible"] {
+    animation: enter 340ms cubic-bezier(.2,.7,.3,1) backwards;
+  }
+  article.panel:nth-child(2) { animation-delay: 40ms; }
+  article.panel:nth-child(3) { animation-delay: 80ms; }
+
+  /* Reveal the recorded geometry without tweening the metric values. */
+  [data-reveal="visible"] .recharts-area { animation: trace 480ms ease-out backwards; }
+  [data-reveal="visible"] .peak { animation: fade 160ms 360ms backwards; }
+  [data-reveal="visible"] .recharts-bar-rectangles { animation: rise 380ms ease-out backwards; }
+  [data-reveal="visible"] .recharts-pie { transform-origin: center; animation: unfold 400ms ease-out backwards; }
+  .ring-label, tbody { animation: fade 180ms ease-out; }
+
+  .date-menu { transform-origin: top; animation: unfold 160ms ease-out; }
+  .filters button[aria-expanded="true"] .lucide-chevron-down { rotate: 180deg; }
+  button:hover .lucide-arrow-up-right { translate: 1px -1px; }
+  button:active { scale: .985; }
+  .dashboard[aria-busy="true"] { opacity: .65; transition: opacity 150ms 120ms; }
+
+  body, header, .panel, button, select, input, tr, thead, .lucide, .bg-inset {
+    transition-property: background-color, border-color, color, box-shadow, opacity, scale, rotate, translate;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
 }

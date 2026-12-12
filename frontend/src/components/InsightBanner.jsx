@@ -1,3 +1,4 @@
+import { reveal } from '../reveal.js'
 import { ArrowRight, ArrowUpRight, TriangleAlert } from 'lucide-react'
 import { formatLatency, formatNumber, formatRate } from '../formatters.js'
 
@@ -26,7 +27,7 @@ export default function InsightBanner({ dashboard, onSelectService }) {
     : 'bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300'
 
   return (
-    <section aria-label="Service alert" className="panel flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 xl:px-6">
+    <section ref={reveal} aria-label="Service alert" className="panel flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 xl:px-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <h2 className="flex items-center gap-2.5 text-sm font-semibold">
           <span className={`rounded-full p-2 ${severity}`}>
@@ -46,7 +47,7 @@ export default function InsightBanner({ dashboard, onSelectService }) {
         </p>
       </div>
       <button
-        className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-4 text-[13px] font-medium text-panel hover:opacity-85 max-sm:w-full"
+        className="inline-flex min-h-10 shrink-0 cursor-pointer sm:min-h-9 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[13px] font-medium text-panel hover:opacity-85 max-sm:w-full"
         onClick={() => onSelectService(dashboard.service ? '' : service)}
       >
         {dashboard.service ? 'View all services' : `View ${service}`}
